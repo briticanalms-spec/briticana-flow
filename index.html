@@ -1,0 +1,1597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Briticana LMS · Student Journey</title>
+<meta name="description" content="A guided, animated tour of the Briticana LMS student portal on laptop and mobile.">
+<link rel="icon" href="assets/crest.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@property --gx{syntax:'<percentage>';inherits:true;initial-value:20%}
+@property --gy{syntax:'<percentage>';inherits:true;initial-value:30%}
+:root{
+  --pg:#0a2558;--pg2:#071d44;--txt:#F2F5FB;--mut:#b3c4e6;--line:rgba(200,222,255,.2);--bp:rgba(190,220,255,.5);
+  --or:#d9702a;--or2:#f08a43;
+  --serif:"Libre Caslon Text",Georgia,"Times New Roman",serif;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--pg)}
+body{background:var(--pg);color:var(--txt);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- page background ---------- */
+.bgfx{position:fixed;inset:0;z-index:0;transition:--gx 1.6s ease,--gy 1.6s ease;
+  background:
+   radial-gradient(1000px 700px at var(--gx) var(--gy),rgba(70,130,220,.28),transparent 65%),
+   radial-gradient(800px 560px at calc(100% - var(--gx)) calc(100% - var(--gy) + 20%),rgba(217,112,42,.10),transparent 62%),
+   /* drafting grid: major + minor */
+   linear-gradient(rgba(190,220,255,.13) 1px,transparent 1px) 0 0/120px 120px,
+   linear-gradient(90deg,rgba(190,220,255,.13) 1px,transparent 1px) 0 0/120px 120px,
+   linear-gradient(rgba(190,220,255,.05) 1px,transparent 1px) 0 0/24px 24px,
+   linear-gradient(90deg,rgba(190,220,255,.05) 1px,transparent 1px) 0 0/24px 24px,
+   /* denim twill weave */
+   repeating-linear-gradient(45deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),
+   repeating-linear-gradient(-45deg,rgba(0,0,0,.09) 0 1px,transparent 1px 4px),
+   radial-gradient(ellipse at 50% 40%,#123a80,#0a2558 55%,#061a40)}
+.bgfx::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 220px rgba(2,10,30,.65)}
+.bgfx::after{content:"";position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.track{display:none}
+/* drawing-sheet border, construction circles */
+.sheet{position:fixed;inset:12px;z-index:1;pointer-events:none;border:1px solid rgba(190,220,255,.3);outline:1px solid rgba(190,220,255,.12);outline-offset:5px}
+.sheet i{position:absolute;width:18px;height:18px;border-color:rgba(190,220,255,.55);border-style:solid}
+.sheet .c1{left:-1px;top:-1px;border-width:2px 0 0 2px}.sheet .c2{right:-1px;top:-1px;border-width:2px 2px 0 0}
+.sheet .c3{left:-1px;bottom:-1px;border-width:0 0 2px 2px}.sheet .c4{right:-1px;bottom:-1px;border-width:0 2px 2px 0}
+.sheet .ax{position:absolute;display:flex;justify-content:space-around;font:500 9.5px var(--mono);color:rgba(190,220,255,.4);letter-spacing:.1em}
+.sheet .ax.t{left:0;right:0;top:-17px}.sheet .ax.l{top:0;bottom:0;left:-15px;flex-direction:column;align-items:center}
+.construct{position:fixed;inset:0;z-index:1;pointer-events:none;width:100%;height:100%}
+.construct *{fill:none;stroke:rgba(190,220,255,.16);stroke-width:1;vector-effect:non-scaling-stroke}
+.construct .dash{stroke-dasharray:6 6}
+.construct g{transition:transform 1.8s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- header / chrome ---------- */
+.prog{position:fixed;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,var(--or),var(--or2));z-index:30;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.hdr{position:fixed;top:0;left:0;right:0;height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 24px;z-index:25;transition:opacity .4s}
+.brand{display:flex;align-items:center;gap:10px;font:700 15px var(--serif);letter-spacing:.14em;color:#fff;text-decoration:none}
+.brand img{width:30px;height:30px}
+.brand small{font:600 10.5px var(--sans);letter-spacing:.14em;color:var(--mut);margin-left:4px;padding-left:10px;border-left:1px solid var(--line)}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.seg button{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;gap:7px;background:none;border:0;padding:7px 15px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mut);transition:color .3s}
+.seg button.act{color:#071d44}
+.seg button svg{width:16px;height:16px}
+.seg .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:#fff;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.seg.ph .pill{transform:translateX(100%)}
+.hact{display:flex;gap:8px}
+.hbtn{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--txt);transition:background .3s,border-color .3s}
+.hbtn:hover{background:rgba(255,255,255,.12)}
+.hbtn.on{background:var(--or);border-color:var(--or);color:#fff}
+.hbtn svg{width:14px;height:14px}
+.ticks{position:fixed;left:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;z-index:25;transition:opacity .4s}
+.ticks button{position:relative;width:14px;height:2px;border:0;border-radius:2px;background:rgba(255,255,255,.22);transition:width .35s,background .35s}
+.ticks button::before{content:"";position:absolute;inset:-5px -6px}
+.ticks button.done{background:rgba(255,255,255,.5)}
+.ticks button.act{width:28px;background:var(--or)}
+.ticks button span{position:absolute;left:38px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:11.5px;font-weight:600;color:#fff;opacity:0;pointer-events:none;transition:opacity .2s;background:rgba(7,29,68,.9);padding:4px 8px;border-radius:6px}
+.ticks button:hover span{opacity:1}
+.hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);font-size:12px;color:var(--mut);z-index:25;display:flex;align-items:center;gap:8px;transition:opacity .5s}
+.hint i{width:18px;height:28px;border:1.5px solid var(--mut);border-radius:10px;position:relative}
+.hint i::after{content:"";position:absolute;left:50%;top:5px;width:3px;height:6px;margin-left:-1.5px;border-radius:2px;background:var(--mut);animation:wheel 1.6s infinite}
+@keyframes wheel{0%{opacity:0;transform:translateY(-2px)}30%{opacity:1}100%{opacity:0;transform:translateY(8px)}}
+body.clean .hdr,body.clean .ticks,body.clean .hint{opacity:0;pointer-events:none}
+.ticks{display:none!important}
+
+/* ---------- stage ---------- */
+.stage{position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);column-gap:3.2vw;padding:84px 4.5vw 48px 6vw;pointer-events:none}
+.copy,.notes{display:grid;align-items:center;pointer-events:auto;min-width:0}
+.cp,.nt{grid-area:1/1}
+.cp{opacity:0;transform:translateY(26px);filter:blur(8px);transition:opacity .5s,transform .7s cubic-bezier(.2,.8,.2,1),filter .6s;pointer-events:none}
+.cp.act{opacity:1;transform:none;filter:none;transition-delay:.12s;pointer-events:auto}
+.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--or2)}
+.cp h1{font:400 clamp(38px,4.1vw,70px)/1.04 var(--serif);letter-spacing:-.015em;margin:18px 0 20px;color:#fff}
+.cp h1 .lb{display:block;height:0}
+.cp h1 em{font-style:italic;color:var(--or2)}
+.cp p{font-size:clamp(15px,1.12vw,17.5px);line-height:1.6;color:var(--mut);max-width:420px}
+.cp .num{font:500 12px var(--mono);color:var(--mut);margin-top:26px;display:flex;align-items:center;gap:10px}
+.cp .num b{color:#fff;font-weight:600}
+.cp .num i{flex:0 0 60px;height:1px;background:var(--line)}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:26px;background:var(--or);color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 22px;border-radius:12px;box-shadow:0 14px 34px rgba(217,112,42,.35);transition:transform .2s}
+.cta:hover{transform:translateY(-2px)}
+.nt .n{opacity:0;transform:translateX(18px);transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.nt.act .n{opacity:1;transform:none}
+.nt.act .n:nth-child(1){transition-delay:.25s}.nt.act .n:nth-child(2){transition-delay:.35s}.nt.act .n:nth-child(3){transition-delay:.45s}
+.n{margin-bottom:28px;max-width:320px;padding-left:16px;border-left:1px solid var(--line)}
+.n h5{font:700 17px/1.3 var(--serif);color:#fff;margin-bottom:7px}
+.n p{font-size:14px;line-height:1.6;color:var(--mut)}
+.dcell{position:relative;height:100%;pointer-events:auto}
+.dwrap{position:absolute;left:50%;top:50%;transform-origin:center;transition:opacity .35s}
+.dwrap.swap{opacity:0}
+
+/* ---------- device frames ---------- */
+.frame{position:absolute;left:0;top:0}
+.screen{position:absolute;overflow:hidden;background:#f8fafc}
+.base,.chrome,.sbar,.island,.btns{display:none}
+/* phone */
+.m-phone{width:420px;height:868px}
+.m-phone .frame{left:3px;width:414px;height:868px;border-radius:66px;background:linear-gradient(145deg,#2a2f3b,#0b0d12 40%,#1b1f28);padding:12px;box-shadow:inset 0 0 0 2px #454b59,inset 0 0 0 5px #0b0d12,0 50px 90px -20px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.04)}
+.m-phone .screen{left:12px;top:12px;width:390px;height:844px;border-radius:54px}
+.m-phone .btns{display:block}
+.btns i{position:absolute;width:4px;border-radius:3px;background:#2a2f3b}
+.btns .b1{left:0;top:180px;height:34px}.btns .b2{left:0;top:240px;height:62px}.btns .b3{left:0;top:316px;height:62px}.btns .b4{right:0;top:260px;height:96px}
+.m-phone .sbar{display:flex;position:absolute;left:0;right:0;top:0;height:50px;z-index:40;align-items:center;justify-content:space-between;padding:6px 34px 0 46px;font:600 15px var(--sans);color:#0f172a;pointer-events:none;transition:color .4s}
+.m-phone .sbar.lite{color:#fff}
+.sbar .ico{display:flex;gap:6px;align-items:center}
+.sbar .ico svg{height:12px}
+.m-phone .island{display:block;position:absolute;left:50%;top:11px;width:122px;height:35px;margin-left:-61px;border-radius:20px;background:#000;z-index:41}
+.m-phone .app{top:50px}
+/* laptop */
+.m-laptop{width:1300px;height:770px}
+.m-laptop .frame{left:80px;width:1140px;height:740px;border-radius:26px 26px 8px 8px;background:#0c0e14;padding:20px 20px 30px;box-shadow:inset 0 0 0 2px #3a3f4c,0 40px 90px -20px rgba(0,0,0,.7)}
+.m-laptop .frame::after{content:"";position:absolute;left:50%;top:8px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#1f2430;box-shadow:inset 0 0 0 1px #2c3240}
+.m-laptop .screen{left:20px;top:20px;width:1100px;height:690px;border-radius:6px}
+.m-laptop .base{display:block;position:absolute;left:0;top:738px;width:1300px;height:28px;border-radius:2px 2px 40px 40px/2px 2px 22px 22px;background:linear-gradient(180deg,#d9dce4 0,#b5b9c4 35%,#7d828f 100%);box-shadow:0 20px 40px -10px rgba(0,0,0,.6)}
+.m-laptop .base::before{content:"";position:absolute;left:50%;top:0;width:190px;height:10px;margin-left:-95px;border-radius:0 0 12px 12px;background:linear-gradient(180deg,#9ba0ab,#c3c7d0)}
+.m-laptop .chrome{display:flex;position:absolute;left:0;right:0;top:0;height:38px;align-items:center;gap:14px;padding:0 14px;background:#e9edf3;border-bottom:1px solid #d6dce5;z-index:40}
+.chrome .tl{display:flex;gap:7px}.chrome .tl i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.chrome .tl i:nth-child(2){background:#febc2e}.chrome .tl i:nth-child(3){background:#28c840}
+.chrome .url{flex:0 1 520px;margin:0 auto;height:24px;border-radius:7px;background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;font:500 12px var(--sans);color:#475569;transform:translateX(-30px)}
+.chrome .url svg{width:11px;height:11px;color:#64748b}
+.m-laptop .app{top:38px}
+
+/* ---------- the LMS app (mirrors the real portal tokens) ---------- */
+.app{
+  --canvas:#f8fafc;--surface:#fff;--subtle:#f1f5f9;--line:#e2e8f0;--ink:#0f172a;--ink2:#1e293b;--body:#475569;--muted:#64748b;
+  --primary:#0b2a62;--primary-h:#071d44;--ptint:#eef2f9;--ptint2:#d9e2f1;--accent:#d9702a;--accent-ink:#a8501a;--atint:#fdf0e6;
+  --navy:#071d44;--navy7:#0f3373;--ok:#10b981;--ok-ink:#047857;--ok-t:#ecfdf5;--warn:#b45309;--warn-t:#fffbeb;--red:#b91c1c;--red-t:#fef2f2;
+  position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:var(--canvas);color:var(--ink);
+  font:13.5px/1.5 var(--sans);container-type:inline-size;overflow:hidden}
+.app svg{flex:none}
+.ah{flex:none;background:var(--surface);border-bottom:1px solid var(--line);transition:margin-top .55s cubic-bezier(.2,.8,.2,1),opacity .4s;position:relative;z-index:6}
+.app.bare .ah{margin-top:-110px;opacity:0}
+.ah-top{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;gap:12px}
+.logo{display:inline-flex;align-items:center;gap:10px}
+.logo img{width:34px;height:34px}
+.logo b{font:700 19px/1 var(--serif);letter-spacing:.12em;color:var(--primary)}
+.um{display:flex;align-items:center;gap:10px}
+.um .who{text-align:right;line-height:1.2}.um .who b{display:block;font-size:13px}.um .who span{font-size:11.5px;color:var(--muted)}
+.av{width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12.5px}
+.mbtn{display:none;width:38px;height:38px;border:1px solid var(--line);border-radius:9px;align-items:center;justify-content:center;color:var(--ink);background:#fff}
+.tabs{display:flex;border-top:1px solid var(--line);padding:0 16px}
+.tab{position:relative;display:flex;align-items:center;gap:7px;padding:11px 11px;font-size:12.5px;font-weight:500;color:var(--body);white-space:nowrap;transition:color .3s}
+.tab svg{width:15px;height:15px;color:var(--muted);transition:color .3s}
+.tab::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--accent);transform:scaleX(0);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.tab.act{color:var(--primary)}.tab.act svg{color:var(--accent)}.tab.act::after{transform:none}
+.mmenu{display:none}
+.views{position:relative;flex:1;min-height:0}
+.v{position:absolute;inset:0;padding:22px 28px 30px;overflow:hidden;opacity:0;transform:translateX(26px);transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.v.act{opacity:1;transform:none}
+.v.full{padding:0}
+.toast{position:absolute;left:50%;bottom:26px;transform:translate(-50%,16px);opacity:0;z-index:50;background:var(--navy,#071d44);color:#fff;padding:11px 16px;border-radius:12px;font:600 13px var(--sans);box-shadow:0 14px 30px rgba(7,29,68,.35);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1);white-space:nowrap;display:flex;align-items:center;gap:8px;max-width:88%}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:16px;height:16px;color:#34d399}
+
+/* primitives */
+.crumbs{font-size:11.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:3px 0 16px}
+.ph h2{font-size:21px;font-weight:700;letter-spacing:-.01em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.p5{padding:16px 18px}
+.ey{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ey.pr{color:var(--primary)}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--subtle);color:var(--body);white-space:nowrap}
+.chip.pr{background:var(--ptint);color:var(--primary)}
+.chip.ok{background:var(--ok-t);color:var(--ok-ink)}
+.chip.wn{background:var(--warn-t);color:var(--warn)}
+.chip.lk{background:var(--subtle);color:var(--muted)}
+.chip svg{width:11px;height:11px}
+.fmt{font:600 10.5px var(--mono);padding:2px 7px;border-radius:6px;background:var(--atint);color:var(--accent-ink);text-transform:uppercase}
+.mono{font-family:var(--mono)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:8px;padding:9px 15px;font:600 13px var(--sans);background:var(--primary);color:#fff;border:1px solid var(--primary);transition:background .3s,transform .15s;white-space:nowrap}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.w{width:100%}
+.btn svg{width:14px;height:14px}
+.btn .l1,.btn .l2{display:none}
+.btn.load .l0,.btn.done .l0{display:none}.btn.load .l1{display:inline-flex;align-items:center;gap:7px}.btn.done .l2{display:inline-flex;align-items:center;gap:7px}
+.btn.done{background:var(--ok-ink);border-color:var(--ok-ink);color:#fff}
+.btn.ghost.done{background:var(--ok-t);border-color:#a7f3d0;color:var(--ok-ink)}
+.spin{width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.btn.ghost .spin{border-color:var(--line);border-top-color:var(--primary)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.inp{display:flex;align-items:center;height:38px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13.5px;color:var(--ink);transition:border-color .25s,box-shadow .25s;overflow:hidden;white-space:nowrap}
+.inp.on{border-color:var(--primary);box-shadow:0 0 0 3px var(--ptint2)}
+.inp .ph-t{color:#94a3b8}
+.inp span:not(:empty)+.ph-t{display:none}
+.inp.on span::after{content:"";display:inline-block;width:1.5px;height:16px;background:var(--primary);vertical-align:-3px;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.lbl{display:block;font-size:12.5px;font-weight:500;margin-bottom:5px;color:var(--ink)}
+.fx{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.fx.on{opacity:1;transform:none}
+.bar{height:8px;border-radius:99px;background:var(--subtle);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:inherit;background:var(--primary);transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.bar.on i{width:var(--t)}
+.bar.or i{background:linear-gradient(90deg,var(--accent),#f59e57)}
+.score{display:inline-flex;align-items:center;gap:4px;font:700 12px var(--mono);padding:3px 9px;border-radius:999px;background:var(--ok-t);color:var(--ok-ink)}
+.score.low{background:var(--warn-t);color:var(--warn)}
+.kpi{padding:14px 16px}
+.kpi .ey{margin-bottom:6px}
+.kpi .val{display:flex;align-items:baseline;gap:6px}
+.kpi .val b{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .val span{font-size:12px;color:var(--muted)}
+.kpi p{font-size:11.5px;color:var(--muted);margin-top:4px}
+.ic{width:16px;height:16px}
+
+/* splash */
+.splash{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;position:relative;overflow:hidden;background:radial-gradient(520px 380px at 50% 42%,#123a80,transparent 70%),linear-gradient(135deg,#071d44,#0f3373)}
+.splash img{width:118px;height:118px;filter:drop-shadow(0 18px 40px rgba(0,0,0,.4));animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.splash h3{font:700 30px/1 var(--serif);letter-spacing:.16em;margin-top:8px}
+.splash p{color:rgba(255,255,255,.65);font-size:13px;letter-spacing:.2em;text-transform:uppercase}
+.splash .bar{width:170px;margin-top:16px;background:rgba(255,255,255,.14);height:4px}
+.splash .bar i{background:var(--accent)}
+.orb{position:absolute;display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);color:#fff;padding:8px 12px;border-radius:12px;font-size:12.5px;font-weight:600;opacity:0;transform:translateY(14px) scale(.94);transition:.7s cubic-bezier(.2,.8,.2,1)}
+.orb.on{opacity:1;transform:none;animation:float 6s ease-in-out infinite}
+.orb b{font-family:var(--mono);color:#fdba8c}
+.o1{left:14%;top:20%}.o2{right:13%;top:26%}.o3{left:17%;bottom:20%}.o4{right:15%;bottom:16%}
+
+/* welcome email / set password / login */
+.auth{height:100%;display:flex;align-items:center;justify-content:center;position:relative;background:var(--canvas)}
+.auth .box{width:360px}
+.auth .logo{display:flex;justify-content:center;margin-bottom:22px}
+.auth .card{padding:22px}
+.auth h3{font-size:19px;font-weight:700}
+.auth .sub{font-size:13px;color:var(--body);margin-top:3px}
+.auth form{display:grid;gap:13px;margin-top:16px}
+.auth .fine{text-align:center;font-size:11.5px;color:var(--muted);margin-top:16px}
+.auth .link{text-align:center;font-size:13px;font-weight:600;color:var(--primary);margin-top:12px}
+.mail{position:absolute;top:16px;right:16px;width:380px;z-index:3;display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 18px 44px rgba(15,23,42,.16);opacity:0;transform:translateY(-24px);transition:.6s cubic-bezier(.2,.8,.2,1)}
+.mail.on{opacity:1;transform:none}
+.mail.gone{opacity:0;transform:translateY(-24px)}
+.mail img{width:34px;height:34px}
+.mail b{font-size:13px}.mail .t{font-size:12.5px;font-weight:600;margin-top:1px}.mail p{font-size:12px;color:var(--body);margin-top:3px;line-height:1.45}
+.mail .btn{margin-top:9px;padding:6px 11px;font-size:12px}
+.mail em{font-style:normal;font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.authstack{display:grid}
+.authstack>*{grid-area:1/1;transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1)}
+.authstack .login{opacity:0;transform:translateX(30px);pointer-events:none}
+.authstack.on .setpw{opacity:0;transform:translateX(-30px)}
+.authstack.on .login{opacity:1;transform:none}
+.setpw{opacity:.35}.setpw.on{opacity:1}
+
+/* dashboard */
+.hero{position:relative;overflow:hidden;border-radius:12px;padding:22px 26px 18px;color:#fff;background:linear-gradient(135deg,#071d44,#0f3373)}
+.hero>img{position:absolute;right:-30px;top:50%;height:150%;transform:translateY(-50%);opacity:.14;pointer-events:none}
+.hero .k{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.hero h3{font-size:24px;font-weight:700;line-height:1.2;margin-top:6px}
+.hero p{font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px}
+.hero p b{color:#fff}
+.stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15)}
+.st{display:flex;gap:10px;align-items:flex-start;opacity:0;transform:translateY(8px);transition:.5s}
+.st.on{opacity:1;transform:none}
+.st .d{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.2);flex:none}
+.st.cur .d{background:var(--primary);box-shadow:0 0 0 4px rgba(11,42,98,.55),0 0 0 5px rgba(255,255,255,.25)}
+.st.lock{opacity:.55}.st.lock .d{background:rgba(255,255,255,.1)}
+.st.lock:not(.on){opacity:0}
+.st b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st span{display:block;font-size:11px;color:rgba(255,255,255,.6)}
+.st svg{width:12px;height:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.dg{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:14px}
+.nba{border:1px solid var(--line);border-radius:8px;padding:13px;margin-top:10px}
+.nba .c{font:600 11.5px var(--mono);color:var(--primary)}
+.nba h4{font-size:15px;font-weight:600;margin-top:2px}
+.nba p{font-size:12px;color:var(--body);margin-top:2px}
+.nba .btn{margin-top:10px}
+.repo{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:9px}
+.repo .r{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:500}
+.repo p{font-size:11px;color:var(--body);margin-top:5px}
+.repo .u{margin-top:6px;font:500 10.5px var(--mono);background:var(--ptint);color:var(--primary);padding:3px 7px;border-radius:5px}
+
+/* materials */
+.pg3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pc{padding:16px}
+.pc h4{font-size:14px;font-weight:700;line-height:1.3;margin-top:3px}
+.docs{margin-top:8px}
+.doc{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.doc:first-child{border-top:0}
+.doc svg{width:16px;height:16px;color:var(--primary);margin-top:2px}
+.doc b{display:block;font-size:12.5px;font-weight:600}.doc span{display:block;font-size:11px;color:var(--muted)}
+.pc.lk{background:#f6f8fb}.pc.lk h4{color:var(--muted)}.pc.lk p{font-size:12px;color:var(--muted);margin-top:12px}
+.pack{margin-top:14px;overflow:hidden}
+.pack-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.pack-h b{font-size:13.5px}.pack-h p{font-size:11px;color:var(--muted)}
+.frow{display:grid;grid-template-columns:1fr 70px 60px 92px;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid var(--line);font-size:12px}
+.frow:last-child{border-bottom:0}
+.frow .mono{font-size:11px}
+.frow .dl{color:var(--primary);font-weight:600;display:flex;gap:5px;align-items:center;justify-content:flex-end}
+.frow .dl svg{width:13px;height:13px}
+.frow.on{background:var(--ok-t)}
+.frow.on .dl{color:var(--ok-ink)}
+/* protected reader */
+.reader{position:absolute;inset:0;background:var(--canvas);padding:22px 28px;opacity:0;transform:translateY(20px);transition:.5s cubic-bezier(.2,.8,.2,1);pointer-events:none;z-index:4}
+.reader.on{opacity:1;transform:none}
+.reader .card{position:relative;overflow:hidden;padding:22px 26px;user-select:none}
+.reader h3{font:700 19px var(--serif);margin:4px 0 10px;color:var(--primary)}
+.reader p{font-size:13.5px;line-height:1.75;color:var(--ink2);margin-bottom:10px;max-width:720px}
+.wm{position:absolute;inset:-40%;display:flex;flex-wrap:wrap;gap:60px 90px;align-content:center;justify-content:center;transform:rotate(-24deg);pointer-events:none}
+.wm span{font:600 13px var(--mono);color:rgba(11,42,98,.07);white-space:nowrap}
+.lockline{display:flex;gap:7px;align-items:center;font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.lockline svg{width:13px;height:13px}
+
+/* tasks */
+.phaseh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.phaseh h3{font-size:16px;font-weight:700}.phaseh h3 span{font-weight:600;color:var(--body)}
+.task{margin-bottom:10px;overflow:hidden}
+.task-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px}
+.task-h b{font-weight:600}.task-h b span{font-weight:500;color:var(--body)}
+.task-h .r{display:flex;gap:6px}
+.acts{max-height:0;overflow:hidden;transition:max-height .7s cubic-bezier(.2,.8,.2,1);border-top:1px solid transparent}
+.task.on .acts{max-height:400px;border-top-color:var(--line)}
+.arow{display:flex;align-items:center;gap:12px;padding:9px 16px;border-bottom:1px solid var(--line);font-size:12.5px;transition:background .3s}
+.arow:last-child{border-bottom:0}
+.arow .c{width:76px;flex:none;font:600 11px var(--mono);color:var(--primary)}
+.arow .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow.hl{background:var(--ptint)}
+
+/* activity */
+.ag{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.callout{border-left:3px solid var(--primary);background:var(--ptint);border-radius:0 8px 8px 0;padding:10px 13px}
+.callout b{display:block;font-size:12px;color:var(--primary);margin-bottom:2px}
+.callout p{font-size:13px;color:var(--ink2)}
+.callout.g{border-color:var(--ok);background:var(--ok-t)}.callout.g b{color:var(--ok-ink)}
+.sec{padding:16px 18px;margin-top:12px}
+.sec h4{font-size:14px;font-weight:700;margin-bottom:10px}
+.pstep{display:flex;gap:12px;border:1px solid var(--line);border-radius:8px;padding:11px;margin-top:8px;transition:border-color .4s,background .4s}
+.pstep .n{width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;flex:none;transition:background .4s}
+.pstep.on{border-color:#a7f3d0;background:#fbfefd}
+.pstep.on .n{background:var(--ok)}
+.pstep p{font-size:13px;font-weight:500;line-height:1.55}
+.pstep .see{font-size:12px;font-weight:400;color:var(--body);margin-top:3px}.pstep .see b{color:var(--ok-ink)}
+.pstep .chip{margin-top:6px}
+.must li{list-style:none;display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:4px 0}
+.must li svg{width:15px;height:15px;color:var(--ok);margin-top:2px}
+.aside>.card{padding:15px}
+.aside>.card+.card{margin-top:12px}
+.dname{font-weight:600;margin-top:4px}
+.ftype{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--body);margin-top:6px}
+.naming{background:var(--subtle);border-radius:8px;padding:9px 10px;font-size:11px;line-height:1.55;color:var(--body);margin-top:10px}
+.naming b{display:block;color:var(--ink);margin-bottom:2px}
+.drop{margin-top:10px;border:1.5px dashed #cbd5e1;border-radius:9px;padding:14px;text-align:center;font-size:12px;color:var(--muted);transition:.3s}
+.drop svg{width:18px;height:18px;margin:0 auto 4px;display:block;color:var(--primary)}
+.drop b{color:var(--ink);display:block}
+.drop.on{border-color:var(--primary);background:var(--ptint);color:var(--primary)}
+.upl{display:none;align-items:center;gap:9px;margin-top:9px;border:1px solid var(--line);border-radius:8px;padding:8px 9px}
+.upl.on{display:flex;animation:pop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.upl .fi{width:30px;height:30px;border-radius:7px;background:#e7f6ee;color:#15803d;font:700 9.5px var(--mono);display:grid;place-items:center;flex:none}
+.upl .nm{flex:1;min-width:0}.upl .nm b{display:block;font:600 11px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upl .bar{height:5px;margin-top:5px}
+.upl em{font:600 11px var(--mono);font-style:normal;color:var(--muted)}
+.rv-wait{display:none;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--body);margin-top:8px}
+.rv-wait.on{display:flex}
+.rv-wait svg{width:15px;height:15px;color:var(--primary);margin-top:2px;animation:spin 2.2s linear infinite}
+.rv-res{display:none;margin-top:8px}
+.rv-res.on{display:block;animation:pop .5s cubic-bezier(.2,.8,.2,1)}
+.verdict{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600}
+.crit{border:1px solid var(--line);border-radius:8px;padding:8px 9px;margin-top:7px;font-size:12px}
+.crit .tg{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:4px;margin-right:6px}
+.tg.y{background:var(--ok-t);color:var(--ok-ink)}.tg.p{background:var(--warn-t);color:var(--warn)}.tg.x{background:var(--red-t);color:var(--red)}
+.crit .q{margin-top:5px;padding-left:8px;border-left:2px solid var(--line);font-size:11px;font-style:italic;color:var(--muted)}
+.crit .tip{margin-top:5px;font-size:11px}
+.earn{font-size:12px;color:var(--body);margin-top:8px}
+
+/* submissions */
+.k3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tbl{margin-top:14px;overflow:hidden}
+.tr{display:grid;grid-template-columns:1.6fr 1.4fr .7fr 1fr .8fr;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font-size:12.5px}
+.tr:last-child{border-bottom:0}
+.tr.th{background:var(--subtle);font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.tr .c{font:600 11px var(--mono);color:var(--primary)}
+.tr .f{font:500 10.5px var(--mono);color:var(--body);word-break:break-all}
+.tr .prev{font-size:10.5px;color:var(--muted);margin-top:2px}
+
+/* credits */
+.cg{display:grid;grid-template-columns:320px 1fr;gap:16px;height:100%}
+.bal{background:linear-gradient(135deg,#071d44,#0f3373);color:#fff;border:0;padding:18px}
+.bal .k{display:flex;gap:6px;align-items:center;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.bal .k svg{width:13px;height:13px}
+.bal .big{display:flex;align-items:baseline;gap:7px;margin-top:8px}.bal .big b{font-size:42px;font-weight:700;font-variant-numeric:tabular-nums}.bal .big span{font-size:12.5px;color:rgba(255,255,255,.7)}
+.bal ul{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15);display:grid;gap:5px}
+.bal li{list-style:none;font-size:12px;color:rgba(255,255,255,.85)}
+.ledger{padding:14px 16px;margin-top:14px}
+.lr{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:12px}
+.lr:first-of-type{border-top:0}
+.lr small{display:block;font-size:10.5px;color:var(--muted)}
+.lr .d{text-align:right;font:600 12px var(--mono)}.lr .d.p{color:var(--ok-ink)}.lr .d small{font-family:var(--sans);font-weight:400}
+.lr.new{display:none}.lr.new.on{display:flex;animation:pop .4s}
+.cop{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.cop-h{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.cop-h .spk{width:32px;height:32px;border-radius:9px;background:var(--atint);color:var(--accent);display:grid;place-items:center}
+.cop-h b{font-size:14px}.cop-h small{display:block;font-size:11px;color:var(--muted)}
+.cop-h .chip{margin-left:auto}
+.msgs{flex:1;min-height:0;padding:14px 16px;display:flex;flex-direction:column;gap:9px;justify-content:flex-end;overflow:hidden}
+.sugs{display:flex;flex-wrap:wrap;gap:7px}
+.sug{border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12px;background:#fff;transition:.3s}
+.sug.on{border-color:var(--primary);background:var(--ptint);color:var(--primary)}
+.msg{display:none;max-width:78%;padding:9px 13px;border-radius:14px;font-size:12.5px;line-height:1.55}
+.msg.on{display:block;animation:pop .4s cubic-bezier(.2,.8,.2,1)}
+.msg.me{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--subtle);border-bottom-left-radius:4px}
+.msg.ai small{display:block;margin-top:5px;font-size:10.5px;color:var(--muted)}
+.dots{display:none;align-self:flex-start;background:var(--subtle);border-radius:14px;padding:11px 13px;gap:4px}
+.dots.on{display:flex}
+.dots i{width:6px;height:6px;border-radius:50%;background:#94a3b8;animation:dot 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{40%{transform:translateY(-4px);background:var(--primary)}}
+.cop-in{display:flex;gap:8px;padding:11px 12px;border-top:1px solid var(--line)}
+.cop-in .inp{flex:1}
+.grounded{font-size:10.5px;color:var(--muted);padding:0 16px 10px}
+
+/* help */
+.hg{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.faq{padding:6px 18px}
+.faq h4{font-size:15px;font-weight:600;padding:10px 0 4px}
+.qa{border-top:1px solid var(--line);padding:10px 0}
+.qa summary,.qa .q{font-size:13px;font-weight:500;display:flex;justify-content:space-between;gap:8px;list-style:none}
+.qa .q svg{width:14px;height:14px;color:var(--muted);transition:transform .3s}
+.qa .a{max-height:0;overflow:hidden;font-size:12.5px;color:var(--body);transition:max-height .6s cubic-bezier(.2,.8,.2,1),margin .4s}
+.qa.on .a{max-height:160px;margin-top:6px}.qa.on .q svg{transform:rotate(180deg)}
+.req{padding:14px 18px;margin-top:14px}
+.req h4{font-size:15px;font-weight:600}
+.ticket{display:none;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.ticket.on{display:block;animation:pop .45s}
+.ticket .top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;font-weight:500}
+.ticket small{font-size:11px;color:var(--muted)}
+.ticket p{font-size:12.5px;color:var(--body);margin-top:5px}
+.reply{display:none;margin-top:8px;background:var(--ptint);border-radius:8px;padding:9px 11px;font-size:12.5px}
+.reply.on{display:block;animation:pop .45s}
+.ask{padding:16px}
+.ask h4{font-size:14px;font-weight:600}.ask>p{font-size:12px;color:var(--body);margin:3px 0 12px}
+.ask .f{display:grid;gap:10px}
+.ta{height:70px;align-items:flex-start;padding-top:9px;white-space:normal}
+
+/* portfolio */
+.pfg{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+.vw{padding:16px 18px}
+.vw-h{display:flex;justify-content:space-between;align-items:flex-start}
+.vw-h h4{font-size:15px;font-weight:700}.vw-h p{font-size:11.5px;color:var(--muted)}
+.avg{text-align:right}.avg b{font-size:24px;font-weight:700}.avg small{display:block;font-size:10.5px;color:var(--muted)}
+.wi{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-top:9px}
+.wi .th{width:46px;height:34px;border-radius:6px;flex:none}
+.th.a{background:linear-gradient(0deg,#0b2a62 0 30%,transparent 30%) 4px 100%/7px 100% no-repeat,linear-gradient(0deg,#d9702a 0 65%,transparent 65%) 14px 100%/7px 100% no-repeat,linear-gradient(0deg,#0b2a62 0 45%,transparent 45%) 24px 100%/7px 100% no-repeat,linear-gradient(0deg,#d9702a 0 85%,transparent 85%) 34px 100%/7px 100% no-repeat,#eef2f9}
+.th.b{background:conic-gradient(#0b2a62 0 45%,#d9702a 45% 72%,#94a3b8 72%);border-radius:50%;width:34px;margin:0 6px}
+.th.c{background:repeating-linear-gradient(180deg,#cbd5e1 0 2px,transparent 2px 7px) 6px 6px/34px 24px no-repeat,#f1f5f9}
+.wi .t{flex:1;min-width:0}.wi .t b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wi .t small{font:500 10.5px var(--mono);color:var(--primary)}
+.added{margin-top:12px;padding:12px 14px;border:1px dashed #cbd5e1;border-radius:9px;background:#fcfcfd}
+.added .chip{margin-bottom:5px}
+.added b{display:block;font-size:12.5px}.added small{font-size:11.5px;color:var(--muted)}
+.share{padding:16px}
+.share h4{font-size:14px;font-weight:600}.share>p{font-size:12px;color:var(--body);margin:3px 0 12px}
+.slink{display:none;margin-top:10px;background:var(--ok-t);border:1px solid #a7f3d0;border-radius:8px;padding:9px 10px;font:500 11px var(--mono);color:var(--ok-ink);word-break:break-all}
+.slink.on{display:block;animation:pop .45s}
+.slink small{display:block;font:500 10.5px var(--sans);color:var(--body);margin-top:4px}
+.share .row{display:flex;gap:8px;margin-top:10px}
+
+/* certificate */
+.ctg{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start}
+.clock{padding:16px}
+.clock h4,.crel h4{display:flex;gap:7px;align-items:center;font-size:14px;font-weight:600}
+.clock h4 svg,.crel h4 svg{width:15px;height:15px}
+.clock p{font-size:12px;color:var(--body);margin-top:4px}
+.clock .pr{display:flex;justify-content:space-between;font-size:11.5px;color:var(--body);margin:12px 0 5px}
+.cstack{display:grid}.cstack>*{grid-area:1/1;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.crel{padding:16px;background:var(--ptint);border-color:var(--ptint2);opacity:0;transform:scale(.96);pointer-events:none}
+.cstack.on .clock{opacity:0;transform:scale(.96)}.cstack.on .crel{opacity:1;transform:none}
+.crel p{font-size:12px;color:var(--body);margin-top:4px}
+.crel dl{margin-top:10px;display:grid;gap:7px}.crel dd{font-size:12.5px}
+.crel .row{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.crel .li{margin-top:12px;padding-top:10px;border-top:1px solid var(--ptint2)}
+.certimg{position:relative;aspect-ratio:1.414;border-radius:6px;background:#fdfbf7;box-shadow:0 22px 50px rgba(15,23,42,.18);border:1px solid #eadfcb;padding:6%;text-align:center;overflow:hidden;opacity:.25;filter:grayscale(1) blur(1px);transform:scale(.97);transition:1s cubic-bezier(.2,.8,.2,1)}
+.certimg.on{opacity:1;filter:none;transform:none}
+.certimg::before{content:"";position:absolute;inset:3.2%;border:2px solid #0b2a62;outline:1px solid #d9702a;outline-offset:-7px;border-radius:3px;pointer-events:none}
+.certimg img{width:13%;margin:0 auto}
+.certimg .k{font:700 1.5cqw var(--serif);letter-spacing:.3em;color:#0b2a62;margin-top:2%}
+.certimg h3{font:400 3.4cqw/1.1 var(--serif);color:#0b2a62;margin-top:2.5%}
+.certimg .to{font-size:1.25cqw;color:#64748b;margin-top:2.5%;letter-spacing:.1em;text-transform:uppercase}
+.certimg .nm{font:700 4.6cqw/1.1 var(--serif);color:#0f172a;margin-top:1.5%}
+.certimg .fr{font-size:1.45cqw;color:#475569;margin-top:2%;line-height:1.5}
+.certimg .ft{position:absolute;left:8%;right:8%;bottom:8%;display:flex;justify-content:space-between;align-items:flex-end;font-size:1.15cqw;color:#64748b}
+.certimg .ft b{display:block;font:600 1.25cqw var(--mono);color:#0b2a62}
+.certimg .bc{width:22%;height:3.4cqw;background:repeating-linear-gradient(90deg,#0f172a 0 1px,transparent 1px 3px,#0f172a 3px 5px,transparent 5px 6px)}
+.certwrap{container-type:inline-size}
+
+/* public verify page */
+.pub{height:100%;background:var(--canvas);overflow:hidden}
+.pub-h{height:56px;display:flex;align-items:center;padding:0 26px;border-bottom:1px solid var(--line);background:#fff}
+.pub-h .logo b{font-size:16px}.pub-h .logo img{width:28px;height:28px}
+.pub-b{max-width:640px;margin:0 auto;padding:26px 22px}
+.pub-b h3{font-size:24px;font-weight:700;margin-top:3px;display:flex;align-items:center;gap:9px}
+.pub-b h3 svg{width:24px;height:24px;color:var(--ok-ink)}
+.pub-b>p{font-size:13px;color:var(--body);margin:6px 0 14px}
+.vstack{display:grid}.vstack>*{grid-area:1/1;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.vres{opacity:0;transform:translateY(16px);pointer-events:none}
+.vstack.on .vform{opacity:0;transform:translateY(-12px)}.vstack.on .vres{opacity:1;transform:none}
+.vform .card{padding:18px;display:grid;gap:10px}
+.vres dl{padding:18px;display:grid;gap:11px;margin-top:12px}
+.vres dd{font-size:13px;color:var(--body);margin-top:1px}
+.vres dd.nm{font-size:18px;font-weight:600;color:var(--ink)}
+.vres dd.mo{font-family:var(--mono);color:var(--ink)}
+
+/* Briticana website (login + verification) */
+.ws{--wb:#1d4ed8;--wi:#0f172a;--wt:#64748b;font-family:Outfit,var(--sans);background:#f7f8fa;min-height:100%;color:var(--wi)}
+.ws-h{position:sticky;top:0;z-index:2;height:62px;background:#fff;border-top:4px solid #1f2937;border-bottom:1px solid #eef0f4;display:flex;align-items:center;justify-content:space-between;padding:0 52px}
+.ws-lg{display:flex;flex-direction:column;align-items:center;line-height:1}
+.ws-lg img{width:36px;height:36px}.ws-lg b{font:700 7px var(--serif);letter-spacing:.06em;color:#0b2a62;margin-top:1px}
+.ws-nav{display:flex;gap:30px;font-size:14px;font-weight:500;color:#1f2937}
+.ws-nav span{position:relative;padding:6px 0}
+.ws-nav span.act{color:var(--wb)}.ws-nav span.act::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--wb)}
+.ws-ap{display:inline-flex;gap:6px;align-items:center;background:var(--wb);color:#fff;font-weight:600;font-size:13.5px;padding:10px 20px;border-radius:7px}
+.ws-ap svg{width:12px;height:12px}
+.ws-mb{display:none;width:24px;height:18px;flex-direction:column;justify-content:space-between}.ws-mb i{height:2px;border-radius:2px;background:#1f2937}
+.ws .fld{display:flex;height:48px;border:1px solid #e5e7eb;border-radius:4px;overflow:hidden;transition:border-color .25s,box-shadow .25s}
+.ws .fld .ic{width:42px;flex:none;display:grid;place-items:center;border-right:1px solid #e5e7eb;background:#fff}
+.ws .fld .ic svg{width:15px;height:15px;color:#334155}
+.ws .fld .inp{flex:1;height:auto;border:0;border-radius:0;background:#f5f5f5;font:400 14.5px Outfit,var(--sans);padding:0 18px;box-shadow:none}
+.ws .fld.on{border-color:#93b4f5;box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+.ws .fld.on .inp span::after{background:var(--wb)}
+.ws .fl-l{display:block;font-weight:600;font-size:14.5px;margin:16px 0 8px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border-radius:999px;border:1px solid #475569;background:linear-gradient(90deg,#2563eb,#6d4cf6);color:#fff;font:600 16.5px Outfit,var(--sans);box-shadow:0 12px 26px rgba(79,70,229,.28)}
+.gbtn .l1{display:none}.gbtn.load .l0{display:none}.gbtn.load .l1{display:inline-flex;align-items:center;gap:8px}
+.wl{display:grid;grid-template-columns:1fr 410px;gap:60px;align-items:center;max-width:900px;margin:0 auto;padding:44px 30px}
+.wl h2{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.wl .lead{color:var(--wt);font-size:14.5px;line-height:1.8;margin:14px 0 18px;max-width:380px}
+.wl ul{list-style:none;display:grid;gap:14px;font-size:15px;color:#334155}
+.wl li{display:flex;gap:10px;align-items:center}
+.wl li::before{content:"✓";width:15px;height:15px;border-radius:50%;background:#047857;color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;flex:none}
+.wl-c{background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(15,23,42,.08);padding:26px 30px 30px}
+.wl-c .t{text-align:center;font-weight:600;font-size:15px}.wl-c .s{text-align:center;color:var(--wt);font-size:14px;margin-top:10px}
+.wl-r{display:flex;justify-content:space-between;align-items:center;margin:14px 0 20px;font-size:14px}
+.wl-r label{display:flex;gap:8px;align-items:center;font-size:15px}
+.wl-r label i{width:16px;height:16px;border-radius:4px;background:var(--wb);display:grid;place-items:center;color:#fff;font-size:10px;font-style:normal}
+.wv{max-width:1060px;margin:0 auto;padding:30px 40px 40px}
+.wv h2{text-align:center;font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.wv h2 span{background:linear-gradient(90deg,#2563eb,#6d4cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wv .lead{text-align:center;color:var(--wt);font-size:13.5px;line-height:1.75;max-width:480px;margin:14px auto 26px}
+.wv-g{display:grid;grid-template-columns:1fr 1.4fr;gap:18px}
+.wv-c{background:#fff;border-radius:14px;box-shadow:0 6px 28px rgba(15,23,42,.06);padding:28px 36px}
+.wv-c h4{display:flex;gap:8px;align-items:center;font-size:21px;font-weight:600}
+.wv-c h4 svg{width:18px;height:18px;color:#047857}
+.wv-c .d{color:var(--wt);font-size:12.5px;line-height:1.7;margin-top:6px}
+.wv-c .fl-l{font-size:14px}
+.wv-c .gbtn{margin-top:22px;height:50px;font-size:15px}
+.lk{display:grid}.lk>*{grid-area:1/1;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.lk-e{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:240px}
+.lk-e svg{width:30px;height:30px;color:#475569}
+.lk-e b{font-size:21px;font-weight:600;margin-top:14px}.lk-e p{color:var(--wt);font-size:12.5px;line-height:1.7;max-width:360px;margin-top:8px}
+.lk-r{opacity:0;transform:translateY(14px);pointer-events:none}
+.lk.on .lk-e{opacity:0;transform:translateY(-10px)}.lk.on .lk-r{opacity:1;transform:none}
+.lk-r .ok{display:inline-flex;gap:6px;align-items:center;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-weight:600;font-size:12px;padding:4px 10px;border-radius:999px}
+.lk-r .ok svg{width:13px;height:13px}
+.lk-r h5{font-size:20px;font-weight:600;margin:10px 0 12px}
+.lk-r dl{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+.lk-r dt{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8}
+.lk-r dd{font-size:14px;color:#334155;margin-top:2px}.lk-r dd.nm{font-size:17px;font-weight:600;color:var(--wi)}.lk-r dd.mo{font-family:var(--mono);font-size:12.5px}
+
+/* public shared portfolio (/p/<link>) */
+.pp{background:var(--canvas);min-height:100%}
+.pp-b{max-width:720px;margin:0 auto;padding:26px 22px 44px}
+.pp-b h1{font-size:28px;font-weight:700;line-height:1.2;margin-top:3px}
+.pp-b .itn{font-size:13.5px;color:var(--body);margin:3px 0 18px}
+.ccard{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;background:var(--ptint);border-color:var(--ptint2)}
+.ccard .l{display:flex;gap:10px;align-items:flex-start}
+.ccard .l svg{width:22px;height:22px;color:var(--primary);margin-top:1px}
+.ccard b{font-size:13.5px;font-weight:600}.ccard small{display:block;font-size:12px;color:var(--body)}
+.pk2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.sh{display:flex;align-items:center;gap:7px;font-size:16px;font-weight:600;margin-top:24px}
+.sh svg{width:17px;height:17px}
+.shp{font-size:12.5px;color:var(--body);margin-top:3px}
+.phc{margin-top:12px;overflow:hidden}
+.phc-h{background:var(--subtle);border-bottom:1px solid var(--line);padding:10px 16px;font-size:12.5px;font-weight:600}
+.vr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 12px;padding:12px 16px}
+.vr+.vr{border-top:1px solid var(--line)}
+.vr .x{min-width:0}
+.vr .m{font-size:11px;color:var(--muted)}.vr .m span{font-family:var(--mono)}
+.vr .t{font-weight:500;font-size:13.5px}
+.vr .d{font-size:11px;color:var(--body);margin-top:2px}
+.fl{display:inline-flex;gap:4px;align-items:center;font:600 11px var(--mono);color:var(--primary);margin-top:3px;word-break:break-all}
+.fl svg{width:11px;height:11px;flex:none}
+.vr .r{display:flex;gap:7px;align-items:center}
+.ppi{padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;align-items:flex-start}
+.ppi b{font-weight:500;font-size:13.5px}.ppi p{font-size:12.5px;color:var(--body);margin-top:2px}
+.pp-foot{font-size:11px;color:var(--muted);margin-top:26px}
+
+/* cursor */
+.cursor{position:absolute;left:0;top:0;z-index:60;pointer-events:none;opacity:0;transition:transform .75s cubic-bezier(.6,0,.3,1),opacity .35s}
+.cursor.vis{opacity:1}
+.cursor .arrow{position:absolute;left:-3px;top:-2px;width:24px;height:24px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));transition:transform .15s}
+.cursor .finger{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.4);border:2px solid rgba(11,42,98,.35);box-shadow:0 6px 16px rgba(7,29,68,.25);backdrop-filter:blur(2px);transition:transform .15s}
+.cursor .rip{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:2px solid var(--or);opacity:0}
+.cursor.press .arrow{transform:scale(.85)}.cursor.press .finger{transform:scale(.8)}
+.cursor.press .rip{animation:rip .55s ease-out}
+@keyframes rip{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.5)}}
+.carry{position:absolute;left:18px;top:16px;display:none;align-items:center;gap:6px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:6px 9px;font:600 11px var(--mono);color:#0f172a;box-shadow:0 10px 24px rgba(15,23,42,.25);white-space:nowrap;transform:rotate(-4deg)}
+.carry i{width:20px;height:20px;border-radius:5px;background:#e7f6ee;color:#15803d;font:700 8px var(--mono);display:grid;place-items:center;font-style:normal}
+.cursor.carrying .carry{display:flex}
+.m-phone .arrow{display:none}.m-laptop .finger{display:none}
+
+/* ---------- PHONE container (real portal < 1024px: menu button, stacked cards) ---------- */
+@container (max-width:640px){
+  .tabs,.um .who{display:none}
+  .mbtn{display:flex}
+  .ah-top{height:58px;padding:0 14px}
+  .logo b{font-size:16px;letter-spacing:.08em}
+  .logo img{width:30px;height:30px}
+  .app.bare .ah{margin-top:-70px}
+  .mmenu{display:block;position:absolute;left:0;right:0;top:58px;z-index:7;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 8px 24px rgba(15,23,42,.12);padding:8px;transform:translateY(-8px);opacity:0;pointer-events:none;transition:.3s cubic-bezier(.2,.8,.2,1)}
+  .mmenu.on{opacity:1;transform:none}
+  .mi{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:9px;font-size:14.5px;font-weight:500}
+  .mi svg{width:18px;height:18px;color:var(--body)}
+  .mi.act{background:var(--ptint);color:var(--primary)}.mi.act svg{color:var(--accent)}
+  .v{padding:16px 15px 40px}
+  .ph h2{font-size:19px}
+  .reader{padding:16px 15px}
+  .toast{bottom:40px;white-space:normal;text-align:left;width:max-content;max-width:86%}
+  .mail{left:12px;right:12px;width:auto;top:12px}
+  .auth .box{width:100%;padding:0 18px}
+  .hero{padding:18px}
+  .hero h3{font-size:20px}
+  .stepper{grid-template-columns:1fr;gap:9px}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi .val b{font-size:22px}
+  .dg{grid-template-columns:1fr}
+  .dg .repos{display:none}
+  .pg3{grid-template-columns:1fr;gap:10px}
+  .pg3 .pc:nth-child(n+2){display:none}
+  .frow{grid-template-columns:1fr 78px;padding:9px 13px}
+  .frow .ph2,.frow .sz{display:none}
+  .task-h{padding:11px 13px}
+  .task-h .r .lvl{display:none}
+  .arow{padding:9px 13px;gap:9px}
+  .arow .c{width:62px;font-size:10px}
+  .ag{grid-template-columns:1fr}
+  .k3{grid-template-columns:1fr 1fr}
+  .k3 .kpi:nth-child(2){display:none}
+  .tr{grid-template-columns:1.5fr 1fr;gap:6px 10px;padding:10px 13px}
+  .tr .h-f,.tr .h-n,.tr .h-d,.tr .f,.tr .nf,.tr .dt{display:none}
+  .cg{grid-template-columns:1fr;height:auto}
+  .ledger{display:none}
+  .bal ul{display:none}
+  .cop{height:470px;margin-top:12px}
+  .hg,.pfg{grid-template-columns:minmax(0,1fr)}
+  .hg>*,.pfg>*,.ag>*,.cg>*,.ctg>*{min-width:0}
+  .wi .chip{display:none}
+  .vw-h{flex-direction:column;gap:6px}.avg{text-align:left}
+  .hg .faq .qa:nth-child(n+5){display:none}
+  .ctg{grid-template-columns:1fr}
+  .pub-h{padding:0 16px}.pub-b{padding:20px 16px}
+  .ws-h{padding:0 18px}.ws-nav,.ws-ap{display:none}.ws-mb{display:flex}
+  .wl{grid-template-columns:1fr;gap:22px;padding:26px 18px}.wl h2{font-size:25px}.wl .lead{margin:8px 0 0;line-height:1.6}.wl ul{display:none}
+  .wl-c{padding:22px 20px 24px}
+  .wv{padding:22px 16px 30px}.wv h2{font-size:31px}.wv .lead{margin:10px auto 18px}
+  .wv-g{grid-template-columns:1fr}.wv-c{padding:22px 20px}.lk-e{min-height:170px}.lk-r dl{grid-template-columns:1fr}
+  .pp-b{padding:18px 15px 40px}.pp-b h1{font-size:23px}.pk2{gap:8px}.pk2 .kpi p{display:none}
+}
+@container (min-width:641px){ .ph-only{display:none} }
+
+/* ---------- narrow page (phones / small tablets) ---------- */
+@media (max-width:960px){
+  .hdr{height:56px;padding:0 14px}
+  .sheet{inset:7px}.sheet .ax{display:none}
+  .brand small,.brand span,.hbtn .t{display:none}
+  .hbtn{padding:8px 10px}
+  .seg button{padding:6px 11px;font-size:12px}
+  .stage{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;padding:62px 16px 22px;row-gap:12px}
+  .cp h1{font-size:clamp(26px,7vw,40px);margin:8px 0 8px}
+  .cp h1 .lb{display:inline}
+  .cp p{font-size:13.5px;max-width:none;line-height:1.5}
+  .cp .num{display:none}
+  .cta{margin-top:12px;padding:10px 16px;font-size:14px}
+  .ticks{display:none}
+  .nt{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;align-self:end}
+  .nt::-webkit-scrollbar{display:none}
+  .n{margin:0;padding:7px 11px;border:1px solid var(--line);border-radius:999px;flex:none;max-width:none}
+  .n h5{font:600 12px var(--sans);margin:0;white-space:nowrap}
+  .n p{display:none}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){.cp,.nt .n,.fx{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="bgfx" id="bg"></div>
+<svg class="construct" id="construct" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g id="cg"><circle cx="800" cy="500" r="420"/><circle cx="800" cy="500" r="300" class="dash"/><circle cx="800" cy="500" r="560" class="dash"/>
+  <path d="M800 20V980M120 500H1480" class="dash"/><path d="M503 203 1097 797M1097 203 503 797"/>
+  <circle cx="230" cy="190" r="70"/><circle cx="230" cy="190" r="4"/><path d="M150 190H310M230 110V270"/>
+  <circle cx="1390" cy="830" r="90" class="dash"/><circle cx="1390" cy="830" r="4"/><path d="M1280 830H1500M1390 720V940"/></g>
+</svg>
+<div class="sheet" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
+  <div class="ax t"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span></div>
+  <div class="ax l"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
+<div class="prog" id="prog"></div>
+
+<header class="hdr">
+  <a class="brand" href="#" id="home"><img src="assets/crest.png" alt=""><span>BRITICANA</span><small>LMS · STUDENT JOURNEY</small></a>
+  <div class="seg" id="seg" role="tablist" aria-label="Device">
+    <span class="pill"></span>
+    <button data-mode="laptop" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg><span class="t">Laptop</span></button>
+    <button data-mode="phone" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span class="t">Mobile</span></button>
+  </div>
+  <div class="hact">
+    <button class="hbtn" id="autoBtn" title="Auto-play the tour (A)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg><span class="t">Auto-play</span></button>
+    <button class="hbtn" id="replayBtn" title="Replay this step (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span class="t">Replay</span></button>
+  </div>
+</header>
+<nav class="ticks" id="ticks" aria-label="Steps"></nav>
+<div class="hint" id="hint" style="display:none"></div>
+
+
+<div class="track" id="track"></div>
+
+<div class="stage">
+  <div class="copy" id="copy"></div>
+
+  <div class="dcell" id="dcell">
+    <div class="dwrap m-laptop" id="dwrap">
+      <div class="frame">
+        <div class="btns"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+        <div class="screen" id="screen">
+          <div class="sbar" id="sbar"><span>9:41</span><span class="ico"><svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.3c2.3 0 4.4.9 6 2.4l1.2-1.3A10 10 0 0 0 8 .5 10 10 0 0 0 .8 3.4L2 4.7a8.3 8.3 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.6 6.6 0 0 0 8 4.1c-1.8 0-3.4.7-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3zM8 9.5 6 11.6 8 12l2-.4z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="19" height="8" rx="2" fill="currentColor"/><path d="M24.5 4v4" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-linecap="round"/></svg></span></div>
+          <div class="island"></div>
+          <div class="chrome"><div class="tl"><i></i><i></i><i></i></div><div class="url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="url">lms.briticana.us</span></div></div>
+
+          <div class="app bare" id="app">
+            <div class="ah">
+              <div class="ah-top">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <button class="mbtn" id="mbtn" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+                  <span class="logo"><img src="assets/crest.png" alt=""><b>BRITICANA</b></span>
+                </div>
+                <div class="um"><div class="who"><b>Alex Morgan</b><span>Candidate</span></div><div class="av">AM</div></div>
+              </div>
+              <nav class="tabs" id="tabs"></nav>
+            </div>
+            <nav class="mmenu" id="mmenu"></nav>
+
+            <div class="views" id="views">
+
+              <!-- SPLASH -->
+              <section class="v full" id="v-splash" data-bare data-url="lms.briticana.us" data-lite>
+                <div class="splash">
+                  <img src="assets/crest.png" alt="">
+                  <h3>BRITICANA</h3>
+                  <p>Student portal</p>
+                  <div class="bar" style="--t:100%"><i></i></div>
+                  <div class="orb o1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg>Live company projects</div>
+                  <div class="orb o2">Score <b>9.6</b>/10</div>
+                  <div class="orb o3"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6zM9 12l2 2 4-4"/></svg>Verified portfolio</div>
+                  <div class="orb o4"><b>BRC-7K3M</b>· certificate</div>
+                </div>
+              </section>
+
+              <!-- WELCOME / SET PASSWORD / SIGN IN -->
+              <section class="v full" id="v-auth" data-bare data-url="lms.briticana.us/set-password">
+                <div class="auth">
+                  <div class="mail" id="mail">
+                    <img src="assets/crest.png" alt="">
+                    <div style="min-width:0;flex:1">
+                      <div style="display:flex;gap:8px"><b>Briticana</b><em>now</em></div>
+                      <div class="t">Welcome to Briticana — set your password</div>
+                      <p>Hi Alex, your Data Analytics Internship is ready. This link works once and is valid for 72 hours.</p>
+                      <button class="btn" id="mailBtn">Set my password</button>
+                    </div>
+                  </div>
+                  <div class="box">
+                    <div class="logo"><img src="assets/crest.png" alt=""><b>BRITICANA</b></div>
+                    <div class="authstack" id="authstack">
+                      <div class="card setpw" id="setpw">
+                        <h3>Welcome, Alex</h3>
+                        <p class="sub">Account: <b style="color:var(--ink);font-weight:500">alex.morgan@example.com</b></p>
+                        <form onsubmit="return false">
+                          <div><span class="lbl">New password</span><div class="inp" id="pw1"><span data-type="••••••••••••"></span></div></div>
+                          <div><span class="lbl">Type it again</span><div class="inp" id="pw2"><span data-type="••••••••••••"></span></div></div>
+                          <button class="btn w" id="pwBtn"><span class="l0">Save password</span><span class="l1"><i class="spin"></i>Saving…</span></button>
+                        </form>
+                      </div>
+                      <div class="card login">
+                        <h3>Sign in</h3>
+                        <p class="sub">Use the email and password from your welcome message.</p>
+                        <form onsubmit="return false">
+                          <div><span class="lbl">Email</span><div class="inp" id="em"><span data-type="alex.morgan@example.com"></span><i class="ph-t">you@example.com</i></div></div>
+                          <div><span class="lbl">Password</span><div class="inp" id="pw"><span data-type="••••••••••••"></span></div></div>
+                          <button class="btn w" id="inBtn"><span class="l0">Sign in</span><span class="l1"><i class="spin"></i>Signing in…</span></button>
+                        </form>
+                        <p class="link">Forgot your password?</p>
+                      </div>
+                    </div>
+                    <p class="fine">Having trouble signing in? Contact your Briticana coordinator.</p>
+                  </div>
+                </div>
+              </section>
+
+              <!-- BRITICANA WEBSITE · LOGIN -->
+              <section class="v full" id="v-wlogin" data-bare data-url="briticana.us/login">
+                <div class="ws">
+                  <div class="ws-h"><span class="ws-lg"><img src="assets/crest.png" alt=""><b>BRITICANA</b></span>
+                    <nav class="ws-nav"><span class="">Home</span><span class="">Domains</span><span class="">Internships</span><span class="">Experience Centers</span><span class="">Briticana World</span><span class="">Verification</span><span class="act">Login</span></nav>
+                    <span class="ws-ap">Apply Now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span><span class="ws-mb"><i></i><i></i><i></i></span></div>
+                  <div class="wl">
+                    <div><h2>Welcome back to Briticana</h2>
+                      <p class="lead">Sign in to track your internship milestones, mentor reviews, and submission window.</p>
+                      <ul><li>Structured, mentor-led programs</li><li>Real-world startup-style projects</li><li>Verifiable certificate on completion</li></ul></div>
+                    <div class="wl-c">
+                      <div class="t">Briticana</div><div class="s">Sign in to your student portal</div>
+                      <span class="fl-l">Email address</span>
+                      <div class="fld" id="wem"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></i><div class="inp"><span data-type="alex.morgan@example.com"></span><i class="ph-t">you@example.com</i></div></div>
+                      <span class="fl-l">Password</span>
+                      <div class="fld" id="wpw"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1"/></svg></i><div class="inp"><span data-type="••••••••••••"></span><i class="ph-t">••••••••</i></div></div>
+                      <div class="wl-r"><label><i>✓</i>Remember me</label><span>Forgot password?</span></div>
+                      <button class="gbtn" id="wIn"><span class="l0">Sign in</span><span class="l1"><i class="spin" style="border-color:rgba(255,255,255,.35);border-top-color:#fff"></i>Signing in…</span></button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- DASHBOARD -->
+              <section class="v" id="v-dash" data-nav="dash" data-url="lms.briticana.us/portal">
+                <div class="hero fx" id="hero">
+                  <img src="assets/crest.png" alt="">
+                  <div style="position:relative">
+                    <div class="k">Data · 3-month program · <span class="mono">BRT-24117</span></div>
+                    <h3>Real Projects. Real Skills. Real Opportunities.</h3>
+                    <p>Welcome back, Alex. Enrolled track: <b>Data Analytics Internship</b></p>
+                    <div class="stepper">
+                      <div class="st cur"><span class="d">1</span><span style="min-width:0"><b>Phase 1 · Business data foundations</b><span>4 tasks · 30 activities</span></span></div>
+                      <div class="st"><span class="d">2</span><span style="min-width:0"><b>Phase 2 · Analysis &amp; dashboards</b><span>4 tasks · 30 activities</span></span></div>
+                      <div class="st lock"><span class="d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span style="min-width:0"><b>Phase 3 · Insights &amp; recommendations</b><span>Locked · not in your plan</span></span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="kpis">
+                  <div class="card kpi fx"><div class="ey">Deliverables to do</div><div class="val"><b data-count="60">0</b><span>of 60</span></div><p>0 submitted so far</p></div>
+                  <div class="card kpi fx"><div class="ey">Average review score</div><div class="val"><b>—</b></div><p>No scored activities yet</p></div>
+                  <div class="card kpi fx"><div class="ey">Credits</div><div class="val"><b data-count="100">0</b><span>credits</span></div><p>Earned and spent through your work</p></div>
+                  <div class="card kpi fx"><div class="ey">Internship clock</div><div class="val"><b data-count="89">0</b><span>days remaining</span></div><p>3-month plan</p></div>
+                </div>
+                <div class="dg">
+                  <div class="card p5 fx">
+                    <div class="ey pr">Next best action</div>
+                    <div class="nba">
+                      <div class="c">p1-t1-a1</div>
+                      <h4>List the business questions in the brief</h4>
+                      <p>Phase 1 · Understand the business and the data</p>
+                      <p>Deliverable: <b style="color:var(--ink);font-weight:500">Business questions list</b> (.pdf)</p>
+                      <button class="btn" id="openAct">Open activity</button>
+                    </div>
+                  </div>
+                  <div class="card p5 fx repos">
+                    <b style="font-weight:600">Workspace repositories</b>
+                    <div class="repo"><div class="r">Materials <span class="chip">Private · via this portal</span></div><p>Your material pack is stored safely. Download files from SOP &amp; Materials or from each activity.</p></div>
+                    <div class="repo"><div class="r">Submissions <span class="chip pr">Public</span></div><div class="u">Created when you make your first upload</div></div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- SOP & MATERIALS -->
+              <section class="v" id="v-mat" data-nav="mat" data-url="lms.briticana.us/portal/materials">
+                <div class="crumbs">Learn › SOP &amp; Materials</div>
+                <div class="ph"><h2>SOP &amp; Materials</h2><span class="chip pr">2 of 3 phases unlocked</span></div>
+                <div class="pg3">
+                  <div class="card pc fx" id="ph1">
+                    <div class="ey pr">Phase 1</div><h4>Business data foundations</h4>
+                    <div class="docs">
+                      <div class="doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5"/></svg><div><b>Phase Context</b><span>Why this phase exists and what you will build</span></div></div>
+                      <div class="doc" id="docScen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6"/></svg><div><b>Phase Scenario</b><span>The situation you are stepping into</span></div></div>
+                      <div class="doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 6h10M10 12h10M10 18h10M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><div><b>Tasks &amp; Deliverables</b><span>Four tasks, every activity and what to hand in</span></div></div>
+                      <div class="doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg><div><b>Phase Demonstrations</b><span>Worked demonstrations to prove your skills</span></div></div>
+                    </div>
+                  </div>
+                  <div class="card pc fx">
+                    <div class="ey pr">Phase 2</div><h4>Analysis &amp; dashboards</h4>
+                    <div class="docs">
+                      <div class="doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5"/></svg><div><b>Phase Context</b><span>Why this phase exists and what you will build</span></div></div>
+                      <div class="doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6"/></svg><div><b>Phase Scenario</b><span>The situation you are stepping into</span></div></div>
+                      <div class="doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 6h10M10 12h10M10 18h10M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><div><b>Tasks &amp; Deliverables</b><span>Four tasks, every activity and what to hand in</span></div></div>
+                      <div class="doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg><div><b>Phase Demonstrations</b><span>Worked demonstrations to prove your skills</span></div></div>
+                    </div>
+                  </div>
+                  <div class="card pc lk fx">
+                    <div style="display:flex;justify-content:space-between;align-items:center"><div class="ey">Phase 3</div><span class="chip lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Locked</span></div>
+                    <h4>Insights &amp; recommendations</h4>
+                    <p>This phase is not part of your current plan. Contact your coordinator to unlock it.</p>
+                  </div>
+                </div>
+                <div class="card pack fx">
+                  <div class="pack-h"><div><b>Material pack</b><p>Files used by your activities. Download what you need for each task.</p></div><span class="chip">14 files</span></div>
+                  <div class="frow" id="f1"><span class="mono">retail_sales_2025.csv</span><span class="ph2">Phase 1</span><span class="sz">2.4 MB</span><span class="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="l">Download</span></span></div>
+                  <div class="frow"><span class="mono">store_regions.xlsx</span><span class="ph2">Phase 1</span><span class="sz">86 KB</span><span class="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</span></div>
+                  <div class="frow"><span class="mono">brief_template.docx</span><span class="ph2">All</span><span class="sz">44 KB</span><span class="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</span></div>
+                </div>
+                <div class="reader" id="reader">
+                  <div class="crumbs">SOP &amp; Materials › Phase 1</div>
+                  <div class="card" style="margin-top:10px">
+                    <div class="wm" id="wm"></div>
+                    <div class="lockline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Protected document · read in the portal only</div>
+                    <div class="ey pr">Phase 1 · Phase Scenario</div>
+                    <h3>Your first week on the retail data team</h3>
+                    <p>A regional retail chain wants to understand why sales in some stores fell last quarter. You join its analytics team as an intern. Your manager hands you a year of sales records and one question: where should the team look first?</p>
+                    <p>Over the next four weeks you will profile the data, clean it, explore it and build a first report that a store manager can read in five minutes.</p>
+                  </div>
+                </div>
+              </section>
+
+              <!-- TASKS & ACTIVITIES -->
+              <section class="v" id="v-tasks" data-nav="tasks" data-url="lms.briticana.us/portal/tasks">
+                <div class="crumbs">Work › Tasks &amp; Activities</div>
+                <div class="ph"><h2>Tasks &amp; Activities</h2></div>
+                <div class="phaseh"><h3>Phase 1 · <span>Business data foundations</span></h3></div>
+                <div class="card task fx" id="t1">
+                  <div class="task-h"><b>Task 1 · <span>Understand the business and the data</span></b><span class="r"><span class="chip pr lvl">Foundation</span><span class="chip">6 activities</span></span></div>
+                  <div class="acts">
+                    <div class="arow"><span class="c">p1-t1-a1</span><span class="t">List the business questions in the brief</span><span class="fmt">pdf</span><span class="chip lk">Not started</span></div>
+                    <div class="arow" id="a2"><span class="c">p1-t1-a2</span><span class="t">Profile the sales dataset</span><span class="fmt">xlsx</span><span class="chip lk">Not started</span></div>
+                    <div class="arow"><span class="c">p1-t1-a3</span><span class="t">Write a data dictionary</span><span class="fmt">xlsx</span><span class="chip lk">Not started</span></div>
+                    <div class="arow"><span class="c">p1-t1-a4</span><span class="t">Log the data-quality issues</span><span class="fmt">docx</span><span class="chip lk">Not started</span></div>
+                  </div>
+                </div>
+                <div class="card task fx"><div class="task-h"><b>Task 2 · <span>Clean and prepare the dataset</span></b><span class="r"><span class="chip pr lvl">Core</span><span class="chip">6 activities</span></span></div></div>
+                <div class="card task fx"><div class="task-h"><b>Task 3 · <span>Explore and summarize</span></b><span class="r"><span class="chip pr lvl">Core</span><span class="chip">6 activities</span></span></div></div>
+                <div class="card task fx"><div class="task-h"><b>Task 4 · <span>Build the first report</span></b><span class="r"><span class="chip pr lvl">Capstone</span><span class="chip">12 activities</span></span></div></div>
+              </section>
+
+              <!-- ACTIVITY -->
+              <section class="v" id="v-act" data-nav="tasks" data-url="lms.briticana.us/portal/tasks/p1-t1-a2">
+                <div class="crumbs">Phase 1 › Task 1 › Activity 2</div>
+                <div class="ph"><h2>Profile the sales dataset</h2><span class="chip mono">p1-t1-a2</span></div>
+                <div class="ag">
+                  <article style="min-width:0">
+                    <div class="card sec fx" style="margin-top:0">
+                      <div class="callout"><b>Objective</b><p>Describe the sales dataset — its size, its columns and its gaps — before anyone analyzes it.</p></div>
+                      <div class="callout g" style="margin-top:10px"><b>Start here</b><p>Download <span class="mono" style="font-size:12px">retail_sales_2025.csv</span> and open it in a spreadsheet tool.</p></div>
+                    </div>
+                    <div class="card sec fx">
+                      <h4>Procedure</h4>
+                      <div class="pstep"><span class="n">1</span><div><p>Count the rows and columns and note them on a sheet called “Profile”.</p><p class="see"><b>You should see: </b>48,200 rows and 11 columns.</p><span class="chip">Google Sheets or Excel</span></div></div>
+                      <div class="pstep"><span class="n">2</span><div><p>For every column, write its data type and the number of blank cells.</p><p class="see"><b>You should see: </b>a table with one row per column.</p></div></div>
+                      <div class="pstep"><span class="n">3</span><div><p>Write three observations a store manager would care about.</p></div></div>
+                    </div>
+                    <div class="card sec fx" id="mustCard">
+                      <h4>Expected outcome</h4>
+                      <div class="ey" style="margin-bottom:4px">Must contain</div>
+                      <ul class="must">
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-10"/></svg>Row and column counts</li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-10"/></svg>The data type of every column</li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-10"/></svg>Blank cells counted per column</li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-10"/></svg>Three written observations</li>
+                      </ul>
+                    </div>
+                  </article>
+                  <aside class="aside" id="aside">
+                    <div class="card fx">
+                      <div class="ey pr">Your deliverable</div>
+                      <div class="dname">Dataset profile</div>
+                      <div class="ftype">File type <span class="fmt">xlsx</span></div>
+                      <div class="naming"><b>How your file is named</b>First upload: <span class="mono">p1-t1-a2-yourfile.xlsx</span><br>Improving it: <span class="mono">p1-t1-a2-r1-yourfile.xlsx</span>, then -r2…</div>
+                      <div class="drop" id="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><b>Upload your file</b>.xlsx · up to 15 MB</div>
+                      <div class="upl" id="upl"><span class="fi">XLSX</span><span class="nm"><b id="uplName">p1-t1-a2-profile.xlsx</b><span class="bar" id="uplBar" style="--t:100%"><i></i></span></span><em id="uplPct" data-count="100" data-suf="%">0%</em></div>
+                    </div>
+                    <div class="card fx" id="review">
+                      <div class="ey">Review</div>
+                      <div class="rv-wait" id="rvWait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg><span>Your latest upload is being reviewed. This page updates by itself when the result is ready.</span></div>
+                      <div class="rv-res" id="rv1">
+                        <div class="verdict"><span class="score low">7.5</span>Not passed yet (pass mark 8.1)</div>
+                        <div class="crit"><span class="tg y">✓ Present</span>Row and column counts<div class="q">“48,200 rows · 11 columns”</div></div>
+                        <div class="crit"><span class="tg x">✕ Missing</span>Three written observations<div class="tip"><b>To improve:</b> add three short observations on the Profile sheet.</div></div>
+                      </div>
+                      <div class="rv-res" id="rv2">
+                        <div class="verdict"><span class="score">10.0</span>Passed</div>
+                        <p class="earn">You earned 2 credits for passing this activity.</p>
+                        <div class="crit"><span class="tg y">✓ Present</span>Three written observations<div class="q">“Returns spike every January in the North region…”</div></div>
+                      </div>
+                    </div>
+                  </aside>
+                </div>
+              </section>
+
+              <!-- SUBMISSIONS -->
+              <section class="v" id="v-subs" data-nav="subs" data-url="lms.briticana.us/portal/submissions">
+                <div class="crumbs">Student › Submissions</div>
+                <div class="ph"><h2>Submissions</h2></div>
+                <div class="k3">
+                  <div class="card kpi fx"><div class="ey">Activities submitted</div><div class="val"><b data-count="4">0</b><span>of 60 open</span></div><p>56 still to do</p></div>
+                  <div class="card kpi fx"><div class="ey">Awaiting review</div><div class="val"><b data-count="1">0</b><span>upload</span></div><p>The newest version of each file is scored</p></div>
+                  <div class="card kpi fx"><div class="ey">Average score</div><div class="val"><b data-count="9.2" data-dec="1">0</b><span>/ 10.0</span></div><p>3 scored</p></div>
+                </div>
+                <div class="card tbl fx">
+                  <div class="tr th"><span>Activity</span><span class="h-f">Latest file</span><span class="h-n">Files</span><span>Status</span><span class="h-d">Uploaded</span></div>
+                  <div class="tr fx"><div><div class="c">p1-t1-a1</div>Business questions</div><span class="f">p1-t1-a1-questions.pdf</span><span class="nf">1 file</span><span><span class="score">10.0</span></span><span class="dt">02 Dec 2026</span></div>
+                  <div class="tr fx"><div><div class="c">p1-t1-a2</div>Profile the sales dataset</div><span class="f">p1-t1-a2-r1-profile.xlsx</span><span class="nf">1 file · 2 uploads</span><span><span class="score">10.0</span></span><span class="dt">04 Dec 2026</span></div>
+                  <div class="tr fx"><div><div class="c">p1-t1-a3</div>Data dictionary</div><span class="f">p1-t1-a3-dictionary.xlsx</span><span class="nf">1 file</span><span><span class="score low">7.5</span></span><span class="dt">06 Dec 2026</span></div>
+                  <div class="tr fx"><div><div class="c">p1-t1-a4</div>Data-quality log</div><span class="f">p1-t1-a4-issues.docx</span><span class="nf">1 file</span><span><span class="chip pr">Being reviewed</span></span><span class="dt">Today</span></div>
+                </div>
+              </section>
+
+              <!-- CREDITS & AI COPILOT -->
+              <section class="v" id="v-cred" data-nav="cred" data-url="lms.briticana.us/portal/credits">
+                <div class="crumbs">Student › Credits</div>
+                <div class="ph"><h2>Credits &amp; AI Copilot</h2></div>
+                <div class="cg">
+                  <div>
+                    <div class="card bal fx">
+                      <div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M15.5 9.3A6 6 0 1 1 9.3 15.5"/></svg>Credit balance</div>
+                      <div class="big"><b id="balN" data-count="104">0</b><span>credits</span></div>
+                      <ul><li>Each Copilot message costs <b>1 credit</b>.</li><li>Pass an activity (8.1 or above) to earn <b>2 credits</b>, once per activity.</li><li>Resubmitting improves your portfolio, not your balance.</li></ul>
+                    </div>
+                    <div class="card ledger fx">
+                      <b style="font-weight:600;font-size:13px">Credit history</b>
+                      <div class="lr new" id="lrNew"><div>Copilot message<small>Today 10:14</small></div><div class="d">-1<small style="display:block">bal 103</small></div></div>
+                      <div class="lr"><div>Activity passed · p1-t1-a2<small>04 Dec 10:02</small></div><div class="d p">+2<small style="display:block">bal 104</small></div></div>
+                      <div class="lr"><div>Activity passed · p1-t1-a1<small>02 Dec 16:40</small></div><div class="d p">+2<small style="display:block">bal 102</small></div></div>
+                      <div class="lr"><div>Joining credits<small>01 Dec 09:00</small></div><div class="d p">+100<small style="display:block">bal 100</small></div></div>
+                    </div>
+                  </div>
+                  <div class="card cop fx">
+                    <div class="cop-h"><span class="spk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></span><div><b>AI Copilot</b><small>1 credit per message</small></div><span class="chip ok">Ready</span></div>
+                    <div class="msgs">
+                      <div class="sugs" id="sugs">
+                        <span class="sug">What do I need to hand in for my first activity?</span>
+                        <span class="sug" id="sug2">How is my work scored, and what is the pass mark?</span>
+                        <span class="sug">Explain the scenario for my current phase.</span>
+                      </div>
+                      <div class="msg me" id="m1">How is my work scored, and what is the pass mark?</div>
+                      <div class="dots" id="dots"><i></i><i></i><i></i></div>
+                      <div class="msg ai" id="m2">Each activity has a “Must contain” checklist. Your file is checked item by item, with the matching line quoted from your file. Scores are out of 10 and <b>8.1 or more passes</b> — passing earns 2 credits, once per activity.<small>From: Platform rules · Phase 1 Tasks &amp; Deliverables</small></div>
+                    </div>
+                    <div class="grounded"><b>Grounded in:</b> your SOP (Phases 1–2), activity briefs and the Briticana rules</div>
+                    <div class="cop-in"><div class="inp" id="cin"><span></span><i class="ph-t">Ask about your tasks, activities or deliverables…</i></div><button class="btn" id="csend">Ask</button></div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- HELP -->
+              <section class="v" id="v-help" data-nav="help" data-url="lms.briticana.us/portal/help">
+                <div class="crumbs">Student › Help</div>
+                <div class="ph"><h2>Help</h2></div>
+                <div class="hg">
+                  <div>
+                    <div class="card faq fx">
+                      <h4>Common questions</h4>
+                      <div class="qa"><div class="q">How is my work marked?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="a">Automatically, the moment you upload. Your file is checked against the activity checklist. A score of 8.1 or more passes.</div></div>
+                      <div class="qa" id="qa2"><div class="q">My score is below 8.1. What now?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="a">Open the activity, read which checklist items were missing or partly there, fix the file and upload it again. The newest version of each file is the one that is marked.</div></div>
+                      <div class="qa"><div class="q">How do credits work?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="a"></div></div>
+                      <div class="qa"><div class="q">Why can I not open some phases?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="a"></div></div>
+                      <div class="qa"><div class="q">When do I get my certificate?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="a"></div></div>
+                    </div>
+                    <div class="card req fx" id="reqs">
+                      <h4>Your requests</h4>
+                      <p style="font-size:12.5px;color:var(--body);margin-top:3px" id="noReq">You have not sent any requests.</p>
+                      <div class="ticket" id="ticket">
+                        <div class="top">Unlocking Phase 3<span class="chip pr" id="tStat">Waiting for a reply</span></div>
+                        <small>Phases &amp; access · Today</small>
+                        <p>I'd like to continue into Phase 3 next month. What do I need to do?</p>
+                        <div class="reply" id="reply"><div class="ey" style="margin-bottom:3px">Reply from your coordinator</div>Phase 3 opens as soon as your next month is paid. We'll unlock it the same day and you'll see it on your dashboard.</div>
+                      </div>
+                    </div>
+                  </div>
+                  <aside class="card ask fx">
+                    <h4>Ask your coordinator</h4>
+                    <p>Read the questions on the left first. If it is not there, write to us. You can have up to 3 open requests.</p>
+                    <div class="f">
+                      <div><span class="lbl">Topic</span><div class="inp">Phases &amp; access</div></div>
+                      <div><span class="lbl">Subject</span><div class="inp" id="tsub"><span data-type="Unlocking Phase 3"></span></div></div>
+                      <div><span class="lbl">Message</span><div class="inp ta" id="tmsg"><span data-type="I'd like to continue into Phase 3 next month. What do I need to do?"></span></div></div>
+                      <button class="btn w" id="tsend"><span class="l0">Send request</span><span class="l1"><i class="spin"></i>Sending…</span></button>
+                    </div>
+                  </aside>
+                </div>
+              </section>
+
+              <!-- PORTFOLIO -->
+              <section class="v" id="v-port" data-nav="port" data-url="lms.briticana.us/portal/portfolio">
+                <div class="crumbs">Student › Portfolio</div>
+                <div class="ph"><h2>Portfolio &amp; Certificate</h2></div>
+                <div class="pfg">
+                  <div>
+                    <div class="card vw fx">
+                      <div class="vw-h"><div><h4>Verified work</h4><p>Passed with a score of 8.1 or more</p></div><div class="avg"><b data-count="9.6" data-dec="1">0</b><small>Average score · across the verified work</small></div></div>
+                      <div class="wi fx"><span class="th a"></span><div class="t"><small>p1-t4-a12</small><b>Regional sales report for store managers</b></div><span class="chip ok">Verified</span><span class="score">9.4</span></div>
+                      <div class="wi fx"><span class="th b"></span><div class="t"><small>p2-t3-a6</small><b>Customer segment breakdown</b></div><span class="chip ok">Verified</span><span class="score">10.0</span></div>
+                      <div class="wi fx"><span class="th c"></span><div class="t"><small>p1-t1-a2</small><b>Profile the sales dataset</b></div><span class="chip ok">Verified</span><span class="score">10.0</span></div>
+                      <div class="added fx"><span class="chip">Added by student, not verified</span><b>Personal project: football-stats notebook</b><small>A link to work done outside the internship</small></div>
+                    </div>
+                  </div>
+                  <aside class="card share fx">
+                    <h4>Share your portfolio</h4>
+                    <p>It shows your name, your verified work and the items you added. It never shows your email, credits or the review comments.</p>
+                    <button class="btn w" id="mkLink"><span class="l0">Make a view-only link</span><span class="l1"><i class="spin"></i>Making link…</span><span class="l2">Link is on</span></button>
+                    <div class="slink" id="slink">lms.briticana.us/p/k7Qx2mVb9TnR4wLc<small>Shown once. Anyone with the link can look; nobody can change anything.</small></div>
+                    <div class="row" id="lrow" style="display:none"><button class="btn ghost" id="cpLink" style="flex:1"><span class="l0">Copy link</span><span class="l2">Copied ✓</span></button><button class="btn ghost" style="flex:1">Stop sharing</button></div>
+                  </aside>
+                </div>
+              </section>
+
+              <!-- CERTIFICATE -->
+              <section class="v" id="v-cert" data-nav="port" data-url="lms.briticana.us/portal/portfolio#certificate">
+                <div class="crumbs">Student › Portfolio</div>
+                <div class="ph"><h2>Your certificate</h2></div>
+                <div class="ctg">
+                  <div class="cstack" id="cstack">
+                    <div class="card clock">
+                      <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Certificate</h4>
+                      <p>Your certificate is released by the Briticana team after you have passed every activity of the whole internship.</p>
+                      <div class="pr"><span>Activities passed</span><span class="mono"><b id="passN" data-count="90">0</b> of 90</span></div>
+                      <div class="bar" id="passBar" style="--t:100%"><i></i></div>
+                    </div>
+                    <div class="card crel">
+                      <h4 style="color:var(--primary)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>Your certificate</h4>
+                      <p>Congratulations. Your certificate of completion was released on 10 Mar 2027.</p>
+                      <dl><div><dt class="ey">Certificate number</dt><dd class="mono">BRC-7K3M-9QXD-4WTH</dd></div><div><dt class="ey">Results</dt><dd>90 activities passed · average 9.6</dd></div></dl>
+                      <div class="row"><button class="btn" id="dlPdf"><span class="l0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download PDF</span><span class="l2">Downloaded ✓</span></button><button class="btn ghost">Download PNG</button></div>
+                      <div class="li"><div class="ey">LinkedIn</div><div class="row" style="margin-top:6px"><button class="btn ghost">Add to LinkedIn profile</button><button class="btn ghost">Share as a post</button></div></div>
+                    </div>
+                  </div>
+                  <div class="certwrap"><div class="certimg" id="certimg">
+                    <img src="assets/crest.png" alt="">
+                    <div class="k">BRITICANA</div>
+                    <h3>Certificate of Completion</h3>
+                    <div class="to">This is to certify that</div>
+                    <div class="nm">Alex Morgan</div>
+                    <div class="fr">has completed the <b>Data Analytics Internship</b><br>3 phases · 90 activities passed with a verified score</div>
+                    <div class="ft"><span>Certificate number<b>BRC-7K3M-9QXD-4WTH</b></span><span class="bc"></span></div>
+                  </div></div>
+                </div>
+              </section>
+
+              <!-- PUBLIC SHARED PORTFOLIO -->
+              <section class="v full" id="v-pp" data-bare data-url="lms.briticana.us/p/k7Qx2mVb9TnR4wLc">
+                <div class="pp">
+                  <div class="pub-h"><span class="logo"><img src="assets/crest.png" alt=""><b>BRITICANA</b></span></div>
+                  <div class="pp-b">
+                    <div class="fx">
+                      <div class="ey">Briticana internship portfolio</div>
+                      <h1>Alex Morgan</h1>
+                      <p class="itn">Data Analytics Internship</p>
+                    </div>
+                    <div class="card ccard fx">
+                      <div class="l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg><div><b>Certificate of completion</b><small>Number <span class="mono">BRC-7K3M-9QXD-4WTH</span> · released 10 Mar 2027</small></div></div>
+                      <button class="btn" id="ppCheck">Check this certificate</button>
+                    </div>
+                    <div class="pk2">
+                      <div class="card kpi fx"><div class="ey">Verified work</div><div class="val"><b data-count="90">0</b><span>activities</span></div><p>Passed with a score of 8.1 or more</p></div>
+                      <div class="card kpi fx"><div class="ey">Average score</div><div class="val"><b data-count="9.6" data-dec="1">0</b><span>/ 10.0</span></div><p>Across the verified work</p></div>
+                    </div>
+                    <div class="fx">
+                      <div class="sh"><svg viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.2"><path d="M12 2.5l2.4 1.8 3-.1.9 2.8 2.4 1.8-.9 2.8.9 2.8-2.4 1.8-.9 2.8-3-.1L12 21.5l-2.4-1.8-3 .1-.9-2.8-2.4-1.8.9-2.8-.9-2.8 2.4-1.8.9-2.8 3 .1z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Verified work</div>
+                      <p class="shp">Each item below was marked by Briticana from the file that was uploaded. The student cannot change these scores.</p>
+                    </div>
+                    <div id="ppList"></div>
+                    <div class="fx" id="ppAdded">
+                      <div class="sh"><svg viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 10-6.3M15 20l1-3 5-5-2-2-5 5-3 1z"/></svg>Added by the student</div>
+                      <p class="shp">These were written by the student. Briticana has not checked them.</p>
+                      <div class="card" style="margin-top:12px"><div class="ppi"><div style="min-width:0"><b>Football-stats side project</b><p>Five seasons of league results, cleaned and charted in a notebook.</p><span class="fl" style="display:inline-flex;gap:4px;align-items:center;font:600 11px var(--mono);color:var(--primary);margin-top:3px">example.com/football-stats <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></div><span class="chip wn">Added by student, not verified</span></div></div>
+                    </div>
+                    <p class="pp-foot fx" id="ppFoot">View-only page. Scores come from Briticana's marking of the uploaded files. Items under “Added by the student” are not checked.</p>
+                  </div>
+                </div>
+              </section>
+
+              <!-- BRITICANA WEBSITE · VERIFICATION -->
+              <section class="v full" id="v-ver" data-bare data-url="briticana.us/verification">
+                <div class="ws">
+                  <div class="ws-h"><span class="ws-lg"><img src="assets/crest.png" alt=""><b>BRITICANA</b></span>
+                    <nav class="ws-nav"><span class="">Home</span><span class="">Domains</span><span class="">Internships</span><span class="">Experience Centers</span><span class="">Briticana World</span><span class="act">Verification</span><span class="">Login</span></nav>
+                    <span class="ws-ap">Apply Now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span><span class="ws-mb"><i></i><i></i><i></i></span></div>
+                  <div class="wv">
+                    <h2>Certificate <span>Verification</span></h2>
+                    <p class="lead">Employers and partners can confirm a learner's Briticana internship status using the verification code issued alongside eligible certificates.</p>
+                    <div class="wv-g">
+                      <div class="wv-c">
+                        <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Verify a certificate</h4>
+                        <p class="d">Enter the Student ID or Certificate ID printed on the Briticana certificate to confirm the learner's internship record.</p>
+                        <span class="fl-l">Student ID / Certificate ID</span>
+                        <div class="fld" id="vin"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></i><div class="inp"><span data-type="BRC-7K3M-9QXD-4WTH"></span><i class="ph-t">Enter Student ID or Certificate ID</i></div></div>
+                        <button class="gbtn" id="vbtn"><span class="l0">Verify</span><span class="l1"><i class="spin" style="border-color:rgba(255,255,255,.35);border-top-color:#fff"></i>Verifying…</span></button>
+                      </div>
+                      <div class="wv-c lk" id="lk">
+                        <div class="lk-e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><circle cx="11" cy="11" r="2.5"/><path d="m20 20-3.5-3.5"/></svg><b>Lookup result</b><p>Enter a Student ID or Certificate ID and select <b style="font-size:inherit;margin:0;color:#334155">Verify</b> to view the learner's internship completion details sourced from the Briticana record.</p></div>
+                        <div class="lk-r">
+                          <span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg>Verified record</span>
+                          <h5>This certificate is genuine</h5>
+                          <dl>
+                            <div><dt>Awarded to</dt><dd class="nm">Alex Morgan</dd></div>
+                            <div><dt>Student ID</dt><dd class="mo">BRT-24117</dd></div>
+                            <div><dt>Internship</dt><dd>Data Analytics Internship</dd></div>
+                            <div><dt>Completed</dt><dd>3 phases · 90 activities · average 9.6</dd></div>
+                            <div><dt>Released on</dt><dd>10 Mar 2027</dd></div>
+                            <div><dt>Certificate ID</dt><dd class="mo">BRC-7K3M-9QXD-4WTH</dd></div>
+                          </dl>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+            </div>
+          </div>
+          <div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg><span></span></div>
+          <div class="cursor" id="cursor">
+            <span class="rip"></span>
+            <svg class="arrow" viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L9.6 19z" fill="#0f172a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <span class="finger"></span>
+            <span class="carry"><i>XLSX</i><span id="carryName">profile.xlsx</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="base"></div>
+    </div>
+  </div>
+
+  <div class="notes" id="notes"></div>
+</div>
+
+<script>
+/* ===================== content: one entry per step ===================== */
+const SLIDES = [
+ {key:'intro', eye:'Briticana LMS · Student journey', title:'Real projects.<br>Real skills.<br><em>Real proof.</em>',
+  text:'A guided tour of the student portal — every page an intern uses, from the welcome email to a certificate anyone can check.',
+  notes:[['Seven areas, one portal','Dashboard, SOP & Materials, Tasks & Activities, Submissions, Credits & AI Copilot, Help, and Portfolio & Certificate.'],['Laptop or phone','The same portal works on any screen. Switch between the two views at the top.'],['Strict, fair marking','Every upload is checked against the activity checklist. A score of 8.1 out of 10 passes.']]},
+ {key:'auth', eye:'Step 1 · Get access', title:'Your welcome<br>email',
+  text:'After you enroll, you receive a one-time link. Choose your password, then sign in from the Login page of the Briticana website.',
+  notes:[['One-time link','Valid for 72 hours and works only once.'],['Your own password','You set it yourself. “Forgot your password?” sends a reset link valid for 2 hours.'],['Need help?','If signing in fails, contact your Briticana coordinator.']]},
+ {key:'dash', eye:'Step 2 · Dashboard', title:'Your internship<br>at a glance',
+  text:'Your track, your phases and the one thing to do next — every time you sign in.',
+  notes:[['Phase stepper','Each phase lasts one month. Paid phases are open, and the rest stay locked.'],['Four key numbers','Deliverables to do, average review score, credits and days remaining.'],['Next best action','One button opens the next activity waiting for your upload.']]},
+ {key:'mat', eye:'Step 3 · SOP & Materials', title:'Read the<br>playbook',
+  text:'Every phase comes with four documents and a material pack of real files to work with.',
+  notes:[['Four documents per phase','Phase Context, Phase Scenario, Tasks & Deliverables and Phase Demonstrations.'],['Protected reading','Documents open inside the portal only. They can’t be copied or printed and carry your name as a watermark.'],['Material pack','Download the data files each activity needs.']]},
+ {key:'tasks', eye:'Step 4 · Tasks & Activities', title:'Four tasks in<br>every phase',
+  text:'Each phase is split into tasks, and each task into small activities — each with a code and a file type.',
+  notes:[['Activity codes','p1-t1-a2 means Phase 1, Task 1, Activity 2. The code follows your file everywhere.'],['Exact file type','Each activity says which file type to hand in: PDF, XLSX, DOCX or PNG.'],['Status at a glance','Each activity shows Not started, Awaiting review or Reviewed.']]},
+ {key:'act', eye:'Step 5 · Do the work', title:'A step-by-step<br>brief',
+  text:'Open an activity to see the objective, the procedure, the tools and exactly what your file must contain.',
+  notes:[['Procedure','Numbered steps, each with “You should see:” so you can check yourself as you go.'],['Your own tools','Do the work in Google Sheets, Excel or any tool you like, outside the LMS.'],['Must contain','The checklist your file is marked against — check it before you submit.']]},
+ {key:'upload', eye:'Step 6 · Upload & review', title:'Upload, get marked,<br><em>improve</em>',
+  text:'Upload your file on the activity page. It is marked automatically against the checklist — fix what is missing and upload again.',
+  notes:[['Item-by-item review','Each checklist item is marked Present, Partly or Missing, with the line quoted from your file.'],['Pass mark 8.1','Below 8.1? Read the tip, fix the file and upload a new version. The newest one counts.'],['+2 credits','Passing an activity earns 2 credits, once.']]},
+ {key:'subs', eye:'Step 7 · Submissions', title:'Every upload,<br>one table',
+  text:'See everything you have handed in: the latest file, how many versions, the status and the score.',
+  notes:[['Live status','Each upload shows whether its marking is waiting, in progress or done. If marking is held up, it runs again by itself. Your file and score are not affected.'],['Versions kept','Files are renamed for you (…-r1-…). Earlier versions are never deleted.'],['Average score','Your running average across every scored activity.']]},
+ {key:'cred', eye:'Step 8 · Credits & AI Copilot', title:'Ask the<br>AI Copilot',
+  text:'Stuck? The Copilot answers from your own SOP and activity briefs. Each message costs one credit.',
+  notes:[['100 credits to start','Earn 2 more for every activity you pass.'],['Grounded answers','It only answers about your internship. It explains — it doesn’t do the work for you.'],['Need more credits?','Request more on the Credits page. $1 buys 10 credits.']]},
+ {key:'help', eye:'Step 9 · Help', title:'Answers and<br>a real person',
+  text:'Read the common questions, or send a request to your coordinator and get the reply right here.',
+  notes:[['Common questions','Marking, credits, locked phases, privacy and certificates.'],['Ask your coordinator','Write a request. Up to 3 can be open at a time.'],['Replies in the portal','The status moves from “Waiting for a reply” to “Answered”.']]},
+ {key:'port', eye:'Step 10 · Portfolio', title:'Work that<br><em>proves itself</em>',
+  text:'Every activity you pass appears in your portfolio automatically. Share it with one view-only link.',
+  notes:[['Verified work','Built from your marks. Only passed work (8.1+) appears, and nobody can edit it.'],['Your own extras','Add links or notes — always labeled “Added by student, not verified”.'],['Private by default','Make a view-only link and stop sharing any time. It never shows your email or credits.']]},
+ {key:'cert', eye:'Step 11 · Certificate', title:'Earn your<br>certificate',
+  text:'Pass every activity of every phase. The Briticana team releases your certificate and you get an email.',
+  notes:[['Progress bar','See how many activities are passed and what is left.'],['PDF and PNG','Print-quality downloads with a unique number and barcode.'],['LinkedIn in one click','Add it to your profile or share it as a post.']]},
+ {key:'pp', eye:'Step 12 · Shared portfolio', title:'What a recruiter<br><em>sees</em>',
+  text:'This is the whole page behind the view-only link: the certificate, every piece of verified work phase by phase, and anything the student added.',
+  notes:[['Certificate on top','With a “Check this certificate” button that opens Verification on the Briticana website.'],['Verified, phase by phase','Every passed activity with its code, its file and its score. The student cannot change these scores.'],['Honest extras','Anything the student added is labeled “Added by student, not verified”. Email, credits and review comments never appear.']]},
+ {key:'ver', eye:'Step 13 · Prove it', title:'Anyone can<br><em>check it</em>',
+  text:'On the Briticana website, open Verification and enter the Student ID or Certificate ID printed on the certificate.',
+  notes:[['Genuine or not','Shows only what is printed on the certificate: name, internship, results and dates.'],['Withdrawn certificates','A withdrawn certificate is clearly marked as no longer valid.'],['Your privacy','Your email, credits and review comments are never shown.']], cta:true},
+];
+const CTA_URL = '';   // put your enrolment page link here, e.g. 'https://briticana.us/internships'
+
+/* ===================== nav (mirrors STUDENT_NAV in the real portal) ===================== */
+const ICON = {
+ dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+ mat:'<path d="M12 7v14M3 18V5a1 1 0 0 1 1-1h5a3 3 0 0 1 3 3 3 3 0 0 1 3-3h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4a1 1 0 0 1-1-1z"/>',
+ tasks:'<path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/>',
+ subs:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+ cred:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+ help:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>',
+ port:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
+};
+const NAV = [['dash','Dashboard'],['mat','SOP & Materials'],['tasks','Tasks & Activities'],['subs','Submissions'],['cred','Credits & AI Copilot'],['help','Help'],['port','Portfolio & Certificate']];
+const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const app = $('#app'), screen = $('#screen'), cur = $('#cursor'), dwrap = $('#dwrap'), dcell = $('#dcell');
+$('#tabs').innerHTML = NAV.map(([k,l]) => `<span class="tab" data-k="${k}">${svg(k)}${l}</span>`).join('');
+$('#mmenu').innerHTML = NAV.map(([k,l]) => `<span class="mi" data-k="${k}">${svg(k)}${l}</span>`).join('');
+$('#wm').innerHTML = Array(40).fill('<span>Alex Morgan · BRT-24117</span>').join('');
+
+/* shared-portfolio rows (sample data, same fields as PortfolioView) */
+const PP = [
+ ['Phase 1 · Business data foundations', [
+  ['p1-t1-a2','Task 1: Understand the business and the data','Profile the sales dataset','Dataset profile · revision 1 · 04 Dec 2026','p1-t1-a2-r1-profile.xlsx','10.0'],
+  ['p1-t2-a3','Task 2: Clean and prepare the dataset','Remove duplicates and fix the date formats','Cleaned dataset · 11 Dec 2026','p1-t2-a3-cleaned.csv','9.5'],
+  ['p1-t3-a5','Task 3: Explore and summarize','Summarize sales by region','Summary table · 18 Dec 2026','p1-t3-a5-summary.xlsx','9.0'],
+  ['p1-t4-a12','Task 4: Build the first report','Regional sales report for store managers','Report · 29 Dec 2026','p1-t4-a12-report.pdf','9.4']]],
+ ['Phase 2 · Analysis & dashboards', [
+  ['p2-t1-a4','Task 1: Define what to measure','KPI definition sheet','KPI sheet · 08 Jan 2027','p2-t1-a4-kpis.xlsx','10.0'],
+  ['p2-t2-a6','Task 2: Build the dashboard','Sales dashboard','Dashboard screenshot · revision 1 · 17 Jan 2027','p2-t2-a6-r1-dashboard.png','9.0'],
+  ['p2-t3-a6','Task 3: Segment the customers','Customer segment breakdown','Segment table · 24 Jan 2027','p2-t3-a6-segments.xlsx','10.0'],
+  ['p2-t4-a10','Task 4: Present to stakeholders','Dashboard walkthrough','Slides · 02 Feb 2027','p2-t4-a10-walkthrough.pdf','9.5']]],
+ ['Phase 3 · Insights & recommendations', [
+  ['p3-t1-a2','Task 1: Look ahead','Forecast next quarter’s sales','Forecast workbook · 12 Feb 2027','p3-t1-a2-forecast.xlsx','9.5'],
+  ['p3-t3-a4','Task 3: Test a change','Before-and-after pricing analysis','Analysis memo · 24 Feb 2027','p3-t3-a4-pricing.docx','10.0'],
+  ['p3-t4-a14','Task 4: Recommend','Final recommendations report','Report · 06 Mar 2027','p3-t4-a14-recommendations.pdf','9.8']]],
+];
+const EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+document.querySelector('#ppList').innerHTML = PP.map(([ph, rows]) => `<div class="card phc fx"><div class="phc-h">${ph}</div>${rows.map(r => `<div class="vr"><div class="x"><div class="m"><span>${r[0]}</span> · ${r[1]}</div><div class="t">${r[2]}</div><div class="d">${r[3]}</div><span class="fl">${r[4]} ${EXT}</span></div><div class="r"><span class="chip ok">Verified</span><span class="score">${r[5]}</span></div></div>`).join('')}</div>`).join('');
+
+/* page scaffolding */
+$('#track').innerHTML = SLIDES.map(() => '<section></section>').join('');
+$('#copy').innerHTML = SLIDES.map((s,i) => `<div class="cp"><div class="eyebrow">${s.eye}</div><h1>${s.title.replace(/\s*<br>\s*/g, '<span class="lb"> </span>')}</h1><p>${s.text}</p>
+  ${s.cta ? `<a class="cta" href="${CTA_URL || '#'}" ${CTA_URL ? 'target="_blank" rel="noopener"' : 'data-go="0"'}>Start your internship →</a>` : ''}
+  <div class="num"><b>${String(i+1).padStart(2,'0')}</b><i></i>${String(SLIDES.length).padStart(2,'0')}</div></div>`).join('');
+$('#notes').innerHTML = SLIDES.map(s => `<div class="nt">${s.notes.map(([h,p]) => `<div class="n"><h5>${h}</h5><p>${p}</p></div>`).join('')}</div>`).join('');
+$('#ticks').innerHTML = '';
+const short = s => s.key === 'intro' ? 'Introduction' : s.eye.split('·')[1].trim();
+
+
+/* ===================== animation helpers ===================== */
+let runId = 0;
+const CANCEL = 'cancel';
+const W = ms => { const id = runId; return new Promise((res, rej) => setTimeout(() => id === runId ? res() : rej(CANCEL), ms)); };
+const q = s => typeof s === 'string' ? app.querySelector(s) || document.querySelector(s) : s;
+const qa = s => [...app.querySelectorAll(s)];
+const on = (s, c='on') => q(s)?.classList.add(c);
+const off = (s, c='on') => q(s)?.classList.remove(c);
+const isPhone = () => mode === 'phone';
+function fmtCount(el, v){ const d = +(el.dataset.dec||0); return (el.dataset.pre||'') + v.toFixed(d) + (el.dataset.suf||''); }
+function count(s, dur=1200, from=0){ const el = q(s); if(!el) return; const to = +el.dataset.count, id = runId, t0 = performance.now();
+  (function f(t){ if(id !== runId) return; const k = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-k,3); el.textContent = fmtCount(el, from + (to-from)*e); if(k<1) requestAnimationFrame(f); })(t0); }
+async function type(s, ms=55){ const el = q(s); const txt = el.dataset.type || el.dataset.text || ''; el.textContent=''; for(const ch of txt){ el.textContent += ch; await W(ms); } }
+async function stagger(s, gap=140){ for(const el of qa(s)){ on(el); await W(gap); } }
+let toastT;
+function toast(msg, ms=2600){ const t = $('#toast'); t.querySelector('span').textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+
+/* cursor works in the screen's own (unscaled) pixels */
+function scale(){ return screen.getBoundingClientRect().width / screen.offsetWidth; }
+function pt(el){ const sr = screen.getBoundingClientRect(), s = scale(), r = el.getBoundingClientRect(); return [(r.left + r.width/2 - sr.left)/s, (r.top + r.height/2 - sr.top)/s]; }
+function place(x, y){ cur.style.transition='none'; cur.style.transform=`translate(${x}px,${y}px)`; cur.offsetWidth; cur.style.transition=''; }
+async function moveTo(s){ const el = q(s); if(!el) return; const [x,y] = pt(el); cur.classList.add('vis'); cur.style.transform = `translate(${x}px,${y}px)`; await W(780); }
+async function tap(s){ await moveTo(s); cur.classList.add('press'); await W(170); cur.classList.remove('press'); await W(160); }
+const hideCur = () => cur.classList.remove('vis');
+async function scrollV(viewSel, targetSel, pad=14){ const v = q(viewSel), el = q(targetSel); const s = scale();
+  const y = v.scrollTop + (el.getBoundingClientRect().top - v.getBoundingClientRect().top)/s - pad; v.scrollTo({top:Math.max(0,y), behavior:'smooth'}); await W(800); }
+
+function glide(v, to, dur){ const id = runId, from = v.scrollTop, t0 = performance.now();
+  return new Promise((res, rej) => { (function f(t){ if(id !== runId) return rej(CANCEL); const k = Math.min(1,(t-t0)/dur), e = k<.5 ? 2*k*k : 1-Math.pow(-2*k+2,2)/2; v.scrollTop = from + (to-from)*e; if(k<1) requestAnimationFrame(f); else res(); })(t0); }); }
+
+/* reset a view to its first frame */
+function resetView(v){
+  v.scrollTop = 0;
+  v.querySelectorAll('.on,.load,.done,.hl,.gone').forEach(e => e.classList.remove('on','load','done','hl','gone'));
+  v.querySelectorAll('[data-type]').forEach(e => e.textContent = '');
+  v.querySelectorAll('[data-count]').forEach(e => e.textContent = fmtCount(e, 0));
+}
+let activeView = null;
+function show(id){
+  const v = $('#v-'+id);
+  if(activeView === v){ resetView(v); }
+  else {
+    resetView(v);
+    const prev = activeView; activeView = v;
+    $$('.v').forEach(x => x.classList.toggle('act', x === v));
+    if(prev) setTimeout(() => { if(activeView !== prev) resetView(prev); }, 650);
+  }
+  app.classList.toggle('bare', v.hasAttribute('data-bare'));
+  $('#sbar').classList.toggle('lite', v.hasAttribute('data-lite'));
+  const k = v.dataset.nav;
+  $$('.tab,.mi').forEach(t => t.classList.toggle('act', t.dataset.k === k));
+  $('#url').textContent = v.dataset.url || 'lms.briticana.us';
+  off('#mmenu');
+}
+/* go to another portal page the way a student would: a tab on laptop, the menu on phone */
+async function navTo(k, id){
+  if(isPhone()){ await tap('#mbtn'); on('#mmenu'); await W(380); $$('.mi').forEach(m => m.classList.toggle('act', m.dataset.k === k)); await tap(`.mi[data-k="${k}"]`); off('#mmenu'); }
+  else { await tap(`.tab[data-k="${k}"]`); }
+  show(id || k);
+}
+function startAt(id, prevId){ show(prevId || id); }
+function cursorHome(){ place(screen.offsetWidth*0.62, screen.offsetHeight*0.78); }
+
+/* ===================== scenes ===================== */
+const SCENES = {
+ async intro(){ show('splash'); hideCur(); await W(300); on('#v-splash .bar'); await W(700); await stagger('#v-splash .orb', 320); await W(2600); },
+
+ async auth(){ show('auth'); hideCur(); cursorHome(); await W(600); on('#mail'); await W(1500);
+   await tap('#mailBtn'); on('#mail','gone'); on('#setpw'); await W(400);
+   await tap('#pw1'); on('#pw1'); await type('#pw1 span', 45); off('#pw1');
+   await tap('#pw2'); on('#pw2'); await type('#pw2 span', 40); off('#pw2');
+   await tap('#pwBtn'); on('#pwBtn','load'); await W(900); off('#pwBtn','load'); toast('Password saved. Sign in on the Briticana website.'); await W(1300);
+   show('wlogin'); await W(900);
+   await tap('#wem'); on('#wem'); await type('#wem span', 38); off('#wem');
+   await tap('#wpw'); on('#wpw'); await type('#wpw span', 40); off('#wpw');
+   await tap('#wIn'); on('#wIn','load'); await W(1100);
+   show('dash'); hideCur(); await dashIn(); await W(1800); },
+
+ async dash(){ show('dash'); hideCur(); cursorHome(); await dashIn(); await W(1200); await tap('#openAct'); await W(1200); },
+
+ async mat(){ show('dash'); cursorHome(); await W(500); await navTo('mat'); await W(300);
+   await stagger('#v-mat .fx', 160); await W(400);
+   await tap('#f1 .dl'); on('#f1'); q('#f1 .l').textContent='Downloaded'; toast('retail_sales_2025.csv downloaded'); await W(1200);
+   await tap('#docScen'); on('#reader'); hideCur(); await W(1600);
+   toast('Copying is turned off for SOP documents', 2800); await W(3000); q('#f1 .l').textContent='Download'; },
+
+ async tasks(){ show('mat'); cursorHome(); await W(400); await navTo('tasks'); await W(300);
+   await stagger('#v-tasks .fx', 150); await W(300);
+   await tap('#t1 .task-h'); on('#t1'); await W(900);
+   await moveTo('#a2'); on('#a2','hl'); await W(500); await tap('#a2'); await W(900); },
+
+ async act(){ show('act'); hideCur(); cursorHome(); await W(400); await stagger('#v-act .fx', 170);
+   for(const s of qa('#v-act .pstep')){ await W(500); on(s); }
+   await W(500); if(isPhone()) await scrollV('#v-act', '#mustCard'); else await moveTo('#mustCard');
+   await W(1800); },
+
+ async upload(){ show('act'); hideCur(); qa('#v-act .fx').forEach(e => on(e)); qa('#v-act .pstep').forEach(e => on(e)); await W(300);
+   await scrollV('#v-act', isPhone() ? '#aside' : '#v-act .ph');
+   place(screen.offsetWidth*.85, screen.offsetHeight*.92); $('#carryName').textContent='profile.xlsx'; cur.classList.add('vis','carrying'); await W(200);
+   await moveTo('#drop'); on('#drop'); await W(350); cur.classList.remove('carrying'); off('#drop');
+   $('#uplName').textContent='p1-t1-a2-profile.xlsx'; on('#upl'); on('#uplBar'); count('#uplPct', 1100); await W(1300);
+   hideCur(); on('#rvWait'); await scrollV('#v-act','#review',90); await W(1800); off('#rvWait'); on('#rv1'); await W(2600);
+   /* fix and re-upload */
+   cur.classList.add('carrying'); $('#carryName').textContent='profile-fixed.xlsx'; place(screen.offsetWidth*.85, screen.offsetHeight*.92); cur.classList.add('vis');
+   await scrollV('#v-act','#drop',60);
+   await moveTo('#drop'); on('#drop'); await W(300); cur.classList.remove('carrying'); off('#drop');
+   $('#uplName').textContent='p1-t1-a2-r1-profile.xlsx'; off('#uplBar'); await W(30); on('#uplBar'); count('#uplPct', 1000); await W(1100);
+   hideCur(); off('#rv1'); on('#rvWait'); await scrollV('#v-act','#review',90); await W(1700); off('#rvWait'); on('#rv2');
+   toast('Passed · +2 credits'); await W(3200); },
+
+ async subs(){ show('act'); cursorHome(); await W(400); await navTo('subs'); await W(250);
+   const k = qa('#v-subs .kpi'); for(const e of k){ on(e); const c = e.querySelector('[data-count]'); if(c) count(c, 1000); await W(150); }
+   on('#v-subs .tbl'); await stagger('#v-subs .tr.fx', 200); await W(2400); },
+
+ async cred(){ show('subs'); cursorHome(); await W(400); await navTo('cred'); await W(250);
+   await stagger('#v-cred .fx', 160); count('#balN', 1100); await W(900);
+   if(isPhone()) await scrollV('#v-cred','#v-cred .cop');
+   await tap('#sug2'); on('#sug2'); await W(300);
+   await tap('#csend'); off('#sugs .sug.on'); $('#sugs').style.display='none'; on('#m1'); await W(300);
+   const b = $('#balN'); b.dataset.count = 103; count(b, 600, 104); on('#lrNew'); await W(400);
+   on('#dots'); await W(1700); off('#dots'); on('#m2'); await W(3800); b.dataset.count = 104; $('#sugs').style.display=''; },
+
+ async help(){ show('cred'); cursorHome(); await W(400); await navTo('help'); await W(250);
+   await stagger('#v-help .fx', 160); await W(300);
+   await tap('#qa2 .q'); on('#qa2'); await W(1800);
+   if(isPhone()) await scrollV('#v-help','#v-help .ask');
+   await tap('#tsub'); on('#tsub'); await type('#tsub span', 45); off('#tsub');
+   await tap('#tmsg'); on('#tmsg'); await type('#tmsg span', 22); off('#tmsg');
+   await tap('#tsend'); on('#tsend','load'); await W(800); off('#tsend','load'); toast('Request sent to your coordinator');
+   $('#noReq').style.display='none'; on('#ticket'); $('#tStat').textContent='Waiting for a reply'; $('#tStat').className='chip pr';
+   hideCur(); if(isPhone()) await scrollV('#v-help','#reqs'); await W(2200);
+   $('#tStat').textContent='Answered'; $('#tStat').className='chip ok'; on('#reply'); await W(3200);
+   $('#noReq').style.display=''; },
+
+ async port(){ show('help'); cursorHome(); await W(400); await navTo('port'); await W(250);
+   on('#v-port .vw'); count('#v-port .avg b', 1200); await W(300); await stagger('#v-port .vw .fx', 230);
+   on('#v-port .share'); await W(500);
+   if(isPhone()) await scrollV('#v-port','#v-port .share');
+   await tap('#mkLink'); on('#mkLink','load'); await W(900); off('#mkLink','load'); on('#mkLink','done'); on('#slink'); $('#lrow').style.display='flex'; await W(600);
+   await tap('#cpLink'); on('#cpLink','done'); toast('Link copied — paste it into your CV or LinkedIn'); await W(3000); $('#lrow').style.display='none'; },
+
+ async cert(){ show('cert'); hideCur(); cursorHome(); await W(500); on('#passBar'); count('#passN', 1600); await W(2000);
+   toast('Your certificate has been released'); on('#cstack'); await W(300); on('#certimg'); await W(1500);
+   await tap('#dlPdf'); on('#dlPdf','done'); await W(2600); },
+
+ async pp(){ show('port'); qa('#v-port .fx').forEach(e => on(e)); on('#mkLink','done'); on('#slink'); cursorHome(); await W(500);
+   await tap('#slink'); toast('Opening the view-only link…', 1400); await W(700);
+   show('pp'); hideCur(); await W(350);
+   const top = qa('#v-pp .pp-b > .fx, #v-pp .ccard, #v-pp .pk2 .fx');
+   for(const e of top){ on(e); const c = e.querySelector('[data-count]'); if(c) count(c, 1200); await W(170); }
+   qa('#v-pp .phc, #ppAdded, #ppFoot').forEach(e => on(e));
+   await W(1300);
+   const v = $('#v-pp'); await glide(v, v.scrollHeight - v.clientHeight, 9000); await W(1600);
+   await glide(v, 0, 1400); await W(300);
+   await tap('#ppCheck'); await W(900); },
+
+ async ver(){ show('ver'); hideCur(); cursorHome(); await W(700);
+   await tap('#vin'); on('#vin'); await type('#vin span', 65); off('#vin');
+   await tap('#vbtn'); on('#vbtn','load'); await W(1100); off('#vbtn','load'); on('#lk'); hideCur();
+   if(isPhone()) await scrollV('#v-ver', '#lk', 70);
+   await W(4500); },
+};
+async function dashIn(){ on('#hero'); await W(350); for(const s of qa('#v-dash .st')){ on(s); await W(160); }
+  for(const k of qa('#v-dash .kpi')){ on(k); const c = k.querySelector('[data-count]'); if(c) count(c, 1100); await W(120); }
+  await stagger('#v-dash .dg .fx', 160); }
+
+/* ===================== slide engine ===================== */
+let idx = -1, mode = 'laptop', auto = false;
+const N = SLIDES.length;
+const GLOW = [[22,28],[70,22],[30,70],[78,62],[20,40],[64,30],[40,80],[80,30],[24,22],[70,74],[34,40],[76,48],[30,64],[50,30]];
+
+let t0 = 0, sceneDone = false;
+async function play(i){
+  const id = ++runId;
+  cur.classList.remove('vis','carrying','press'); $('#toast').classList.remove('on');
+  t0 = performance.now(); sceneDone = false;
+  try{
+    await SCENES[SLIDES[i].key]();
+    if(id !== runId) return;
+    sceneDone = true;
+    await W(1400);
+    if(auto && idx < N-1) go(idx+1); else if(auto) setAuto(false);
+  }catch(e){ if(e !== CANCEL) console.error(e); }
+}
+
+function setSlide(i){
+  idx = i;
+  $$('.cp').forEach((c,k) => c.classList.toggle('act', k===i));
+  $$('.nt').forEach((c,k) => c.classList.toggle('act', k===i));
+  $('#cg').style.transform = `rotate(${i*9}deg) scale(${1 + (i%3)*0.04})`; $('#cg').style.transformOrigin = '800px 500px';
+  $('#prog').style.width = ((i+1)/N*100) + '%';
+  const g = GLOW[i % GLOW.length]; const bg = $('#bg'); bg.style.setProperty('--gx', g[0]+'%'); bg.style.setProperty('--gy', g[1]+'%');
+  $('#hint').style.opacity = i === 0 ? 1 : 0;
+  play(i);
+}
+function go(i){ i = Math.max(0, Math.min(N-1, i)); if(i !== idx) setSlide(i); }
+/* no page scrolling: one wheel flick or swipe = one step, then a short lock */
+let lock = 0, acc = 0;
+function nudge(dir){ const now = performance.now(); if(now < lock) return; lock = now + 1100; go(idx + dir); }
+addEventListener('wheel', e => { e.preventDefault(); acc += e.deltaY; if(Math.abs(acc) > 40){ nudge(acc > 0 ? 1 : -1); acc = 0; } clearTimeout(nudge.t); nudge.t = setTimeout(() => acc = 0, 200); }, {passive:false});
+let ty = null;
+addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, {passive:true});
+addEventListener('touchmove', e => e.preventDefault(), {passive:false});
+addEventListener('touchend', e => { if(ty === null) return; const d = ty - e.changedTouches[0].clientY; if(Math.abs(d) > 50) nudge(d > 0 ? 1 : -1); ty = null; });
+
+/* device sizing */
+const DIM = {laptop:{w:1300,h:770}, phone:{w:420,h:868}};
+function fit(){
+  const d = DIM[mode], narrow = innerWidth <= 960; let s;
+  if(!narrow){ const maxW = mode === 'phone' ? 640 : innerWidth * 0.54; s = Math.min(dcell.clientHeight / d.h, maxW / d.w, 1); dcell.style.width = Math.ceil(d.w*s) + 'px'; }
+  else { dcell.style.width = ''; s = Math.min(dcell.clientWidth / d.w, dcell.clientHeight / d.h, 1); }
+  dwrap.style.width = d.w + 'px'; dwrap.style.height = d.h + 'px';
+  dwrap.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+function setMode(m, replay=true){
+  if(m === mode && dwrap.classList.contains('m-'+m)) return;
+  mode = m;
+  $$('#seg button').forEach(b => b.classList.toggle('act', b.dataset.mode === m));
+  updatePill();
+  dwrap.classList.add('swap');
+  setTimeout(() => { dwrap.classList.remove('m-laptop','m-phone'); dwrap.classList.add('m-'+m); fit(); requestAnimationFrame(() => { dwrap.classList.remove('swap'); if(replay && idx >= 0) play(idx); }); }, 300);
+}
+function updatePill(){ $('#seg').classList.toggle('ph', mode === 'phone'); }
+if(document.fonts) document.fonts.ready.then(updatePill);
+function setAuto(v, start){ auto = v; const b = $('#autoBtn'); b.classList.toggle('on', v);
+  b.innerHTML = v ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span class="t">Pause</span>'
+                  : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg><span class="t">Auto-play</span>';
+  if(v && start !== false && idx >= 0) play(idx); }
+
+/* controls */
+$$('#seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+$('#autoBtn').addEventListener('click', () => setAuto(!auto));
+$('#replayBtn').addEventListener('click', () => play(idx));
+
+$('#home').addEventListener('click', e => { e.preventDefault(); go(0); });
+document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if(a){ e.preventDefault(); go(+a.dataset.go); } });
+addEventListener('keydown', e => {
+  if(e.target.closest('input,textarea')) return;
+  const k = e.key;
+  if(['ArrowDown','ArrowRight','PageDown',' '].includes(k)){ e.preventDefault(); go(idx+1); }
+  else if(['ArrowUp','ArrowLeft','PageUp'].includes(k)){ e.preventDefault(); go(idx-1); }
+  else if(k === 'Home') go(0); else if(k === 'End') go(N-1);
+  else if(k === 'l' || k === 'L') setMode('laptop');
+  else if(k === 'm' || k === 'M') setMode('phone');
+  else if(k === 'a' || k === 'A') setAuto(!auto);
+  else if(k === 'r' || k === 'R') play(idx);
+  else if(k === 'h' || k === 'H') document.body.classList.toggle('clean');
+});
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fit(); updatePill(); }, 80); });
+
+/* start: ?device=phone|laptop  ?autoplay=1  ?clean=1  ?step=N */
+if('scrollRestoration' in history) history.scrollRestoration = 'manual';
+const P = new URLSearchParams(location.search);
+const startMode = P.get('device') === 'phone' || P.get('device') === 'mobile' ? 'phone' : P.get('device') === 'laptop' ? 'laptop' : (innerWidth <= 760 ? 'phone' : 'laptop');
+if(P.get('clean') === '1') document.body.classList.add('clean');
+mode = '';
+setMode(startMode, false);
+auto = P.get('autoplay') !== '0';
+setAuto(auto, false);
+setTimeout(() => {
+  const st = Math.max(0, Math.min(N-1, (+P.get('step') || 1) - 1));
+  setSlide(st);
+}, 360);
+</script>
+</body>
+</html>
