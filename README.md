@@ -21,7 +21,7 @@ To record a video: open the page full screen, start your screen recorder (Window
 then load it with `?autoplay=1&clean=1`.
 
 ## Enrol button
-The last step has a "Start your internship" button. Put your enrolment link in `CTA_URL` near the top of the script in `index.html`.
+The last step has a "Start your internship" button. It opens the Apply Now page (`https://www.briticana.us/internships`), set in `CTA_URL` in `index.html`.
 
 ## Deploy (pick one)
 - **Cloudflare Pages** (wrangler is already installed in the parent folder):
